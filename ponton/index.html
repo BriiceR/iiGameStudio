@@ -25,6 +25,7 @@
 html,body{margin:0;height:100%;background:#2b4a5e;overflow:hidden}
 body{font:16px/1.4 Fredoka,Nunito,"Trebuchet MS",system-ui,sans-serif;color:var(--ink);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #app{position:fixed;inset:0;max-width:520px;margin:0 auto;overflow:hidden;background:#87c5ea}
+@media (display-mode: standalone){html,body{height:100vh}#app{bottom:auto;height:100vh}}html.sa,html.sa body{height:100vh}html.sa #app{bottom:auto;height:100vh}@supports(height:100lvh){@media (display-mode: standalone){html,body{height:100lvh}#app{height:100lvh}}html.sa,html.sa body{height:100lvh}html.sa #app{height:100lvh}}
 #stage{position:absolute;inset:0}
 nav{display:none!important}
 #scene{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
@@ -213,6 +214,7 @@ nav button:focus-visible,.btn:focus-visible,.chip:focus-visible,.card:focus-visi
 </style>
 </head>
 <body>
+<script>if(navigator.standalone===true||matchMedia("(display-mode: standalone)").matches)document.documentElement.classList.add("sa")</script>
 <div id="app">
   <div id="title"><div class="tt-in"><div class="tt-logo"><span class="l1">Petit</span><span class="l2">Ponton</span></div><div class="tt-bob"><i></i></div><p class="tt-info" id="ttInfo"></p><button id="ttPlay">Jouer</button><p class="tt-cloud" id="ttCloud"></p><p class="tt-by">un jeu iiGameStudio</p></div></div>
   <div id="stage">
