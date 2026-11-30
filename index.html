@@ -403,8 +403,8 @@ ol.steps2 li::before{content:counter(s);font-family:var(--px);color:var(--lime);
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 /* ===== Admin (V2) ===== */
-:root{--c2:#C6F24E}
-:root[data-theme=light]{--c2:#5E8C00}
+:root{--c2:#C6F24E;--c3:#5EC8E0}
+:root[data-theme=light]{--c2:#5E8C00;--c3:#1C7F9E}
 .tabbar{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:1fr}
 body:not(.is-admin) .adm-only{display:none!important}
 .adm-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:4px 0 18px}
@@ -1207,18 +1207,19 @@ async function scoreAct(act,u,g){
  await loadAdminPlayers();
 }
 
+const CH_G=[['ntd','var(--vtext)'],['slime','var(--c2)'],['ponton','var(--c3)']];
 function chartSvg(series,hourly){
  const box=$('#adm'),W=Math.round(Math.max(300,Math.min(760,(box?box.clientWidth:340)-34))),H=W>500?190:150,L=8,R=26,T=10,B=H-24,n=series.length;
- const max=Math.max(1,...series.map(s=>Math.max(s.ntd,s.slime)));
+ const ids=CH_G.map(g=>g[0]),max=Math.max(1,...series.map(s=>Math.max(0,...ids.map(k=>s[k]||0))));
  const top=max<=4?4:Math.ceil(max/4)*4;
  const x=i=>n<2?(L+W-R)/2:L+i*((W-R-L)/(n-1)),y=v=>B-(v/top)*(B-T);
- const line=(k,c)=>`<polyline fill="none" stroke="${c}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" points="${series.map((s,i)=>x(i).toFixed(1)+','+y(s[k]).toFixed(1)).join(' ')}"/>`+(n?`<circle cx="${x(n-1).toFixed(1)}" cy="${y(series[n-1][k]).toFixed(1)}" r="3.5" fill="${c}"/>`:'');
+ const line=(k,c)=>`<polyline fill="none" stroke="${c}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" points="${series.map((s,i)=>x(i).toFixed(1)+','+y(s[k]||0).toFixed(1)).join(' ')}"/>`+(n?`<circle cx="${x(n-1).toFixed(1)}" cy="${y(series[n-1][k]||0).toFixed(1)}" r="3.5" fill="${c}"/>`:'');
  const grid=[0,top/2,top].map(v=>`<line class="grid" x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}"${v?' stroke-dasharray="2 3"':''}/><text x="${W}" y="${y(v)+3}" text-anchor="end">${v}</text>`).join('');
  const lab=i=>{const t=series[i].t;return hourly?t+' h':new Date(t+'T12:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'short'})};
  const idx=n<=1?[0]:[0,Math.floor((n-1)/2),n-1];
  const xl=[...new Set(idx)].map(i=>`<text x="${x(i).toFixed(1)}" y="${H-6}" text-anchor="${i===0?'start':i===n-1?'end':'middle'}">${lab(i)}</text>`).join('');
- const tot=k=>series.reduce((a,s)=>a+s[k],0);
- return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Parties par ${hourly?'heure':'jour'} : ${tot('ntd')} pour Nine Tiles Dungeon, ${tot('slime')} pour Slime Vertical">${grid}${line('slime','var(--c2)')}${line('ntd','var(--vtext)')}${xl}</svg>`;
+ const tot=k=>series.reduce((a,s)=>a+(s[k]||0),0);
+ return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Parties par ${hourly?'heure':'jour'} : ${CH_G.map(g=>tot(g[0])+' pour '+(GBY[g[0]]?.name||g[0])).join(', ')}">${grid}${CH_G.slice().reverse().map(g=>line(g[0],g[1])).join('')}${xl}</svg>`;
 }
 
 function drawBord(){
@@ -1244,7 +1245,7 @@ function drawBord(){
  ${kp('Avis signalés',nf(s.reported),s.reported?'à traiter':'rien à traiter')}
  </div>
  <section class="adm-box"><h2>PARTIES PAR ${A.period==='today'?'HEURE':'JOUR'}</h2>
- <div class="legend"><span><i style="background:var(--vtext)"></i>Nine Tiles Dungeon</span><span><i style="background:var(--c2)"></i>Slime Vertical</span></div>
+ <div class="legend">${CH_G.map(g=>`<span><i style="background:${g[1]}"></i>${esc(GBY[g[0]]?.name||g[0])}</span>`).join('')}</div>
  ${chartSvg(s.series||[],A.period==='today')}</section>
  <h2 class="adm-h">PAR JEU</h2><div class="games2">${games}</div>
  <h2 class="adm-h">DERNIERS COMPTES <a href="#admin-joueurs">Tout voir</a></h2>

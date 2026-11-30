@@ -1,4 +1,5 @@
 [
+  {"app": "store", "v": 23, "date": "2026-11-30T20:45", "notes": ["Classement de Petit Ponton sur deux lignes : la rareté, puis l'espèce et son poids.", "Tableau de bord admin : Petit Ponton apparaît dans la courbe des parties."]},
   {"app": "ponton", "v": 3, "date": "2026-11-30T13:30", "notes": ["Classement : à rareté égale, le plus gros poisson passe devant. La fiche affiche la rareté, l'espèce et son poids."]},
   {"app": "ponton", "v": 2, "date": "2026-11-30T12:45", "notes": ["Le jeu remplit tout l'écran une fois installé sur iPhone."]},
   {"app": "ponton", "v": 1, "date": "2026-11-30T12:00", "notes": ["Sortie de Petit Ponton : pêche, potager, Marius et son chat, 30 poissons à découvrir.", "Sauvegarde en ligne avec ton compte iiGameStudio et classement du poisson le plus rare."]},
