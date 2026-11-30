@@ -757,6 +757,7 @@ body:not(.is-admin) .adm-only{display:none!important}
 <!-- FICHES JEU -->
 <div class="view" id="v-jeu-ntd"></div>
 <div class="view" id="v-jeu-vertical"></div>
+<div class="view" id="v-jeu-ponton"></div>
 
 <!-- INSTALLER -->
 <div class="view" id="v-installer"><div class="wrap page">
@@ -866,7 +867,7 @@ body:not(.is-admin) .adm-only{display:none!important}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
-const IMG={'ntd-titre':'/img/ntd-titre.webp','ntd-menu':'/img/ntd-menu.webp','ntd-carte':'/img/ntd-carte.webp','vertical-jeu':'/img/vertical-jeu.webp','icon-ntd':'/img/icon-ntd.svg','icon-vertical':'/img/icon-slime.svg'};
+const IMG={'ntd-titre':'/img/ntd-titre.webp','ntd-menu':'/img/ntd-menu.webp','ntd-carte':'/img/ntd-carte.webp','vertical-jeu':'/img/vertical-jeu.webp','icon-ntd':'/img/icon-ntd.svg','icon-vertical':'/img/icon-slime.svg','ponton-jeu':'/img/ponton-jeu.webp','ponton-marius':'/img/ponton-marius.webp','ponton-titre':'/img/ponton-titre.webp','icon-ponton':'/img/icon-ponton.png'};
 {
 const GAMES={
  ntd:{url:'/ntd/',db:'ntd',name:'Nine Tiles Dungeon',author:'Brice',tag:'JOUABLE',short:'Die and retry de donjon sur neuf cases.',img:'ntd-titre',icon:'icon-ntd',shots:['ntd-menu','ntd-titre','ntd-carte'],
@@ -878,7 +879,12 @@ const GAMES={
   lead:"Un slime bleu, des plates-formes au hasard et un seul but : monter. Si tu sors de l'écran, c'est fini. Ton score, c'est ta hauteur.",
   kind:'PLATE-FORME',
   steps:[["Saute de plate-forme en plate-forme","Gauche, droite, saut. Les plates-formes sont toujours atteignables… de justesse."],["Ramasse les pièces","Elles restent à toi même quand tu tombes."],["Dépense-les au magasin","Cœur, saut plus grand, vitesse, fusée : de quoi battre ton record."]],
-  facts:[['AUTEUR','Tom'],['GENRE','Plate-forme verticale'],['SCORE','La hauteur atteinte, record gardé'],['OÙ JOUER','Navigateur, téléphone ou ordi'],['PRIX','Gratuit']]}
+  facts:[['AUTEUR','Tom'],['GENRE','Plate-forme verticale'],['SCORE','La hauteur atteinte, record gardé'],['OÙ JOUER','Navigateur, téléphone ou ordi'],['PRIX','Gratuit']]},
+ ponton:{url:'/ponton/',db:'ponton',name:'Petit Ponton',author:'Brice',tag:'JOUABLE',short:'Pêche, cultive ton potager et découvre les 30 poissons du lac.',img:'ponton-jeu',icon:'icon-ponton',shots:['ponton-titre','ponton-jeu','ponton-marius'],
+  lead:"Un ponton, un chat noir et un lac plein de mystères. Lance ta ligne au fil des heures et de la météo, aide Marius dans ses commandes et écoute ses rumeurs pour dénicher les poissons légendaires.",
+  kind:'PÊCHE COSY',
+  steps:[["Lance, ferre, ramène","Garde ton doigt sur l'eau pour lancer, ferre au bon moment, puis garde le poisson dans la zone jusqu'à l'épuisette."],["Cultive ton potager","Graines, arrosage, compost : tes récoltes deviennent des appâts et des amorces. Ça pousse même jeu fermé."],["Complète le carnet","30 espèces selon l'heure, la météo et l'appât. Les plus rares se méritent… et Marius a toujours une rumeur."]],
+  facts:[['AUTEUR','Brice'],['GENRE','Pêche cosy, collection'],['CONTENU','30 poissons, potager, combos appât et amorce'],['CLASSEMENT','Le poisson le plus rare pêché'],['OÙ JOUER','Navigateur, téléphone ou ordi'],['PRIX','Gratuit']]}
 };
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const pi=n=>`<svg class="pi" viewBox="0 0 8 8" aria-hidden="true"><use href="#i-${n}"/></svg>`;
@@ -892,10 +898,10 @@ $('#band').innerHTML=Array.from({length:150},(_,i)=>{const r=Math.floor(i/50),c=
 // liste des jeux
 const card=k=>{const g=GAMES[k];return `<a class="card" href="#jeu-${k}"><div class="thumb" aria-hidden="true">${phone(g.img)}</div><div class="body">${ico(g.icon)}<div class="meta"><h3>${g.name}</h3><span class="by">par ${g.author}</span><p>${g.short}</p><span class="rate" data-rate="${k}"></span></div><span class="get" aria-hidden="true">JOUER</span></div></a>`};
 const mys=`<div class="card mys"><div class="thumb q" aria-hidden="true"><span>?</span></div><div class="body"><span class="ico q" aria-hidden="true">?</span><div class="meta"><h3>???</h3><p>En développement. On n'en dit pas plus.</p></div><span class="get" aria-hidden="true">BIENTÔT</span></div></div>`;
-$('#grid').innerHTML=card('ntd')+card('vertical')+mys+mys+mys;
+$('#grid').innerHTML=card('ntd')+card('vertical')+card('ponton')+mys+mys;
 
 // ---- Nouveautés : journal des mises à jour du store et des jeux.
-const NEWS_APPS={store:{name:'Store',icon:null},ntd:{name:'Nine Tiles Dungeon',icon:'icon-ntd',k:'ntd'},slime:{name:'Slime Vertical',icon:'icon-vertical',k:'vertical'}};
+const NEWS_APPS={store:{name:'Store',icon:null},ntd:{name:'Nine Tiles Dungeon',icon:'icon-ntd',k:'ntd'},slime:{name:'Slime Vertical',icon:'icon-vertical',k:'vertical'},ponton:{name:'Petit Ponton',icon:'icon-ponton',k:'ponton'}};
 let NEWS=null; // chargé depuis /changelog.json (voir README : à compléter à chaque mise à jour)
 fetch('/changelog.json',{cache:'no-cache'}).then(r=>r.ok?r.json():[]).then(a=>{NEWS=(Array.isArray(a)?a:[]).map(n=>({app:n.app,v:n.v,d:n.date,t:n.notes||[]})).sort((x,y)=>y.d.localeCompare(x.d)||y.v-x.v);onNews()}).catch(()=>{NEWS=[];onNews()});
 function onNews(){
@@ -903,7 +909,7 @@ function onNews(){
  $$('[data-ver]').forEach(d=>{const k=d.dataset.ver,x=lastNews(NEWS_DB[k]);if(x){d.innerHTML=`<dt>VERSION</dt><dd>v${x.v} · ${dShort(x.d)} · <a href="#nouveautes-${k}">nouveautés</a></dd>`;d.hidden=false}});
  if((location.hash||'').startsWith('#nouveautes'))drawNews();
 }
-const NEWS_DB={ntd:'ntd',vertical:'slime'};
+const NEWS_DB={ntd:'ntd',vertical:'slime',ponton:'ponton'};
 const lastNews=app=>NEWS&&NEWS.find(n=>n.app===app);
 const dShort=d=>new Date(d).toLocaleDateString('fr-FR',{day:'numeric',month:'short'});
 const dLong=d=>new Date(d).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
@@ -915,7 +921,7 @@ function drawNews(){
  if(!NEWS){el.innerHTML='<p class="rv-msg">Chargement…</p>';return}
  const list=NEWS.filter(n=>!app||n.app===app);
  const latest={};
- const chips=[['tout','Tout'],['store','Store'],['ntd','Nine Tiles Dungeon'],['vertical','Slime Vertical']].map(([v,t])=>`<a class="nchip" href="#${v==='tout'?'nouveautes':'nouveautes-'+v}"${f===v?' aria-current="page"':''}>${t}</a>`).join('');
+ const chips=[['tout','Tout'],['store','Store'],['ntd','Nine Tiles Dungeon'],['vertical','Slime Vertical'],['ponton','Petit Ponton']].map(([v,t])=>`<a class="nchip" href="#${v==='tout'?'nouveautes':'nouveautes-'+v}"${f===v?' aria-current="page"':''}>${t}</a>`).join('');
  let day='',html='';
  for(const n of list){
   const dk=n.d.slice(0,10);
@@ -959,9 +965,10 @@ $$('img[data-img]').forEach(i=>i.src=IMG[i.dataset.img]);
 // installer
 const TARGETS={store:{name:'iiGameStudio',sub:'Tous les jeux',ico:'<svg viewBox="0 0 500 500" aria-hidden="true"><use href="#logo"/></svg>'},
  ntd:{name:'Nine Tiles Dungeon',sub:'Le jeu seul',ico:`<img src="${IMG['icon-ntd']}" alt="">`},
- vertical:{name:'Slime Vertical',sub:'Le jeu seul',ico:`<img src="${IMG['icon-vertical']}" alt="">`}};
-const short={store:'iiGameStudio',ntd:'NTD',vertical:'Slime'};
-const cta={store:'LE STORE',ntd:'NTD',vertical:'SLIME VERTICAL'};
+ vertical:{name:'Slime Vertical',sub:'Le jeu seul',ico:`<img src="${IMG['icon-vertical']}" alt="">`},
+ ponton:{name:'Petit Ponton',sub:'Le jeu seul',ico:`<img src="${IMG['icon-ponton']}" alt="">`}};
+const short={store:'iiGameStudio',ntd:'NTD',vertical:'Slime',ponton:'Ponton'};
+const cta={store:'LE STORE',ntd:'NTD',vertical:'SLIME VERTICAL',ponton:'PETIT PONTON'};
 const DEV={iphone:'iPhone',android:'Android',pc:'Ordi'};
 const ua=navigator.userAgent;let dev=/iPhone|iPad/.test(ua)?'iphone':/Android/.test(ua)?'android':'pc',target='store';
 const SA=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
@@ -1337,6 +1344,7 @@ function avaSvg(id,size){
 /* progression lue dans la sauvegarde en ligne de chaque jeu */
 const PROG={
  slime:d=>[['Meilleure hauteur',LBF.slime.fmt(d.best||0)],['Pièces',nf(d.coins||0)]],
+ ponton:d=>[['Espèces découvertes',Object.keys(d&&d.dex||{}).length+' / 30'],['Le plus rare',d&&d.rare?pontonRare(d.rare):'—']],
  ntd:d=>{const n=d&&d.M&&d.M.niv||{};const sous=Object.values(n).reduce((a,v)=>a+Math.min(10,Number(v&&v.sous)||0),0);const r=ntdRang(d.M&&d.M.xp);return[['Rang',r.niv+' · '+r.titre],['Niveaux finis',sous+' / 50']]}
 };
 const M={ranks:{},saves:{},games:null,reviews:[],err:false,edit:false,ava:null,busy:false,msg:null,del:false,delBusy:false,delErr:null,expBusy:false};
@@ -1460,7 +1468,9 @@ document.addEventListener('submit',e=>{if(e.target.id==='prof-f'){e.preventDefau
 /* NTD : même calcul de rang que le jeu (200 XP × rang pour passer au suivant) */
 const NTD_TITRES=['Vagabond','Écuyer','Éclaireur','Aventurier','Chevalier','Champion','Héros','Seigneur','Légende'];
 function ntdRang(xp){let n=1,r=Math.max(0,Math.floor(Number(xp)||0));while(r>=200*n){r-=200*n;n++}return{niv:n,titre:n<=NTD_TITRES.length?NTD_TITRES[n-1]:'Légende '+(n-NTD_TITRES.length+1)}}
-const LBF={ntd:{what:"Rang du joueur, selon son expérience totale",fmt:v=>{const r=ntdRang(v);return 'Rang '+r.niv+' · '+r.titre}},slime:{what:'Meilleure hauteur atteinte',fmt:v=>Number(v).toLocaleString('fr-FR',{minimumFractionDigits:1,maximumFractionDigits:1})+' m'}};
+const LBF={ntd:{what:"Rang du joueur, selon son expérience totale",fmt:v=>{const r=ntdRang(v);return 'Rang '+r.niv+' · '+r.titre}},slime:{what:'Meilleure hauteur atteinte',fmt:v=>Number(v).toLocaleString('fr-FR',{minimumFractionDigits:1,maximumFractionDigits:1})+' m'},ponton:{what:'Poisson le plus rare pêché',fmt:v=>pontonRare(v)}};
+const P_RAR=['Commun','Peu commun','Rare','Épique','Légendaire'];
+function pontonRare(v){v=Math.floor(Number(v)||0);const t=Math.min(5,Math.max(1,Math.floor(v/100))),n=Math.max(1,v%100);return P_RAR[t-1]+(n>1?' · '+n+' espèces':'')}
 const ord=n=>n===1?'1<sup>er</sup>':n+'<sup>e</sup>';
 const LB={};
 async function myRank(db){
@@ -1487,7 +1497,7 @@ function drawBoard(k){
  const el=$(`[data-lb="${k}"]`);if(!el)return;
  const b=LB[k],f=LBF[GAMES[k].db]||{what:'',fmt:v=>v};
  if(!uid()){
-  const fake=['crane-jaune','fantome-cyan','chat-orange','slime-violet','crane-rose'].map((a,i)=>`<li><span class="rk${i<3?' r'+(i+1):''}">${i+1}</span>${avaSvg(a,26)}<span class="nm">${'Joueur'.padEnd(6+i%3,'•')}</span><span class="sc">${f.fmt([1840,1260,960,610,330][i]*(GAMES[k].db==='slime'?.1:1))}</span></li>`).join('');
+  const fake=['crane-jaune','fantome-cyan','chat-orange','slime-violet','crane-rose'].map((a,i)=>`<li><span class="rk${i<3?' r'+(i+1):''}">${i+1}</span>${avaSvg(a,26)}<span class="nm">${'Joueur'.padEnd(6+i%3,'•')}</span><span class="sc">${f.fmt(GAMES[k].db==='ponton'?[502,401,303,302,201][i]:[1840,1260,960,610,330][i]*(GAMES[k].db==='slime'?.1:1))}</span></li>`).join('');
   el.innerHTML=`<p class="lb-k">${f.what}</p><div class="lb-lock"><ol aria-hidden="true">${fake}</ol><div class="cta"><svg class="pi" viewBox="0 0 8 8" aria-hidden="true"><use href="#i-user"/></svg><b>Réservé aux membres</b><p>Crée ton compte gratuit pour voir le classement et y entrer avec tes records.</p><a class="btn sm" href="#compte">CRÉER MON COMPTE</a></div></div>`;
   return;
  }
@@ -1539,7 +1549,8 @@ const TOPICS=[
  {k:'store:rappel',label:'Rappel du soir',sub:'Chaque soir à 20 h',ico:'moon'},
  {k:'store:maj',label:'Nouveautés',sub:'Mises à jour du store et des jeux',ico:'star'},
  {k:'ntd:evenements',label:'Nine Tiles Dungeon',sub:'Défis, chapitres et événements',img:'icon-ntd'},
- {k:'slime:evenements',label:'Slime Vertical',sub:'Événements du jeu',img:'icon-vertical'}
+ {k:'slime:evenements',label:'Slime Vertical',sub:'Événements du jeu',img:'icon-vertical'},
+ {k:'ponton:evenements',label:'Petit Ponton',sub:'Événements du jeu',img:'icon-ponton'}
 ];
 const N={state:'?',busy:false,msg:null,sid:null,topics:new Set(),tbusy:{}};
 const pushOK=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
