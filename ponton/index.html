@@ -329,7 +329,8 @@ let S=fresh(),isNewGame=true;
 function loadFrom(o){const n=Object.assign(fresh(),o);n.st=Object.assign(fresh().st,o.st||{});n.baits=Object.assign(fresh().baits,o.baits||{});n.seeds=Object.assign({},o.seeds||fresh().seeds);return n}
 try{const raw=localStorage.getItem(KEY);if(raw){S=loadFrom(JSON.parse(raw));isNewGame=false}}catch(e){}
 const MAJ0=S.maj||0;let dirty=false;
-function rareScore(){let m=-1,n=0;for(const k in S.dex||{}){const sp=SP.find(x=>x.id===k);if(!sp)continue;if(sp.r>m){m=sp.r;n=1}else if(sp.r===m)n++}return m<0?0:(m+1)*100+n}
+// classement : rareté d'abord, puis poids du plus gros poisson de cette rareté ; l'index de l'espèce sert à afficher son nom
+function rareScore(){let m=-1,g=-1,ix=0;for(const k in S.dex||{}){const i=SP.findIndex(x=>x.id===k);if(i<0)continue;const sp=SP[i],w=Math.min(999999,Math.round((S.dex[k].kg||0)*1000));if(sp.r>m||(sp.r===m&&w>g)){m=sp.r;g=w;ix=i}}return m<0?0:(m+1)*1e9+g*100+ix}
 function save(){S.maj=Date.now();dirty=true;try{S.rare=rareScore()}catch(e){}try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}cloudPush()}
 
 /* ---------- Temps & conditions ---------- */

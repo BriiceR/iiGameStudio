@@ -549,6 +549,7 @@ body:not(.is-admin) .adm-only{display:none!important}
 .lb .nm{flex:1;min-width:0;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lb .nm small{font-size:12px;color:var(--vtext);margin-left:6px}
 .lb .sc{font-family:var(--px);font-size:14px;white-space:nowrap}
+.lb .sc2{display:flex;flex-direction:column;align-items:flex-end;gap:3px;line-height:1.1}.lb .sc2 b{font-weight:400}.lb .sc2 small{font-family:Rubik,system-ui,sans-serif;font-size:12px;color:var(--muted);text-transform:none;letter-spacing:0;white-space:nowrap}
 .lb .lb-k{font-size:13px;color:var(--muted);margin:0 0 10px}
 .lb .lb-n{font-size:13px;color:var(--muted);margin-top:10px}
 .lb .lb-n a{color:var(--vtext)}
@@ -1344,7 +1345,7 @@ function avaSvg(id,size){
 /* progression lue dans la sauvegarde en ligne de chaque jeu */
 const PROG={
  slime:d=>[['Meilleure hauteur',LBF.slime.fmt(d.best||0)],['Pièces',nf(d.coins||0)]],
- ponton:d=>[['Espèces découvertes',Object.keys(d&&d.dex||{}).length+' / 30'],['Le plus rare',d&&d.rare?pontonRare(d.rare):'—']],
+ ponton:d=>[['Espèces découvertes',Object.keys(d&&d.dex||{}).length+' / 30'],['Le plus rare',d&&d.rare?(p=>p.rar+' · '+p.fish+' · '+p.kg)(pontonRare(d.rare)):'—']],
  ntd:d=>{const n=d&&d.M&&d.M.niv||{};const sous=Object.values(n).reduce((a,v)=>a+Math.min(10,Number(v&&v.sous)||0),0);const r=ntdRang(d.M&&d.M.xp);return[['Rang',r.niv+' · '+r.titre],['Niveaux finis',sous+' / 50']]}
 };
 const M={ranks:{},saves:{},games:null,reviews:[],err:false,edit:false,ava:null,busy:false,msg:null,del:false,delBusy:false,delErr:null,expBusy:false};
@@ -1468,9 +1469,12 @@ document.addEventListener('submit',e=>{if(e.target.id==='prof-f'){e.preventDefau
 /* NTD : même calcul de rang que le jeu (200 XP × rang pour passer au suivant) */
 const NTD_TITRES=['Vagabond','Écuyer','Éclaireur','Aventurier','Chevalier','Champion','Héros','Seigneur','Légende'];
 function ntdRang(xp){let n=1,r=Math.max(0,Math.floor(Number(xp)||0));while(r>=200*n){r-=200*n;n++}return{niv:n,titre:n<=NTD_TITRES.length?NTD_TITRES[n-1]:'Légende '+(n-NTD_TITRES.length+1)}}
-const LBF={ntd:{what:"Rang du joueur, selon son expérience totale",fmt:v=>{const r=ntdRang(v);return 'Rang '+r.niv+' · '+r.titre}},slime:{what:'Meilleure hauteur atteinte',fmt:v=>Number(v).toLocaleString('fr-FR',{minimumFractionDigits:1,maximumFractionDigits:1})+' m'},ponton:{what:'Poisson le plus rare pêché',fmt:v=>pontonRare(v)}};
+const LBF={ntd:{what:"Rang du joueur, selon son expérience totale",fmt:v=>{const r=ntdRang(v);return 'Rang '+r.niv+' · '+r.titre}},slime:{what:'Meilleure hauteur atteinte',fmt:v=>Number(v).toLocaleString('fr-FR',{minimumFractionDigits:1,maximumFractionDigits:1})+' m'},ponton:{what:'Poisson le plus rare pêché, puis le plus lourd',fmt:v=>{const p=pontonRare(v);return `<span class="sc2"><b>${p.rar}</b><small>${esc(p.fish)} · ${p.kg}</small></span>`}}};
+/* Petit Ponton : score = (rareté+1)×1e9 + poids en g ×100 + n° de l'espèce (même ordre que dans le jeu) */
 const P_RAR=['Commun','Peu commun','Rare','Épique','Légendaire'];
-function pontonRare(v){v=Math.floor(Number(v)||0);const t=Math.min(5,Math.max(1,Math.floor(v/100))),n=Math.max(1,v%100);return P_RAR[t-1]+(n>1?' · '+n+' espèces':'')}
+const P_SP=["Gardon","Ablette","Perche","Rotengle","Vandoise","Poisson-chat","Goujon","Tanche","Carpe commune","Brème","Truite fario","Black-bass","Barbeau","Ide dorée","Omble de fontaine","Brochet","Sandre","Anguille","Silure","Carpe koï","Ombre commun","Lotte de rivière","Esturgeon","Lune d'argent","Carpe de cristal","Brochet d’émeraude","Ablette de nacre","L'Ancêtre du lac","Koï doré","Esturgeon millénaire"];
+function pontonRare(v){v=Math.floor(Number(v)||0);const t=Math.min(5,Math.max(1,Math.floor(v/1e9))),r=v%1e9,g=Math.floor(r/100),kg=g/1000;
+ return{rar:P_RAR[t-1],fish:P_SP[r%100]||'Poisson',kg:(kg<1?Math.round(g)+' g':kg.toLocaleString('fr-FR',{maximumFractionDigits:kg<10?2:1})+' kg')}}
 const ord=n=>n===1?'1<sup>er</sup>':n+'<sup>e</sup>';
 const LB={};
 async function myRank(db){
@@ -1497,7 +1501,7 @@ function drawBoard(k){
  const el=$(`[data-lb="${k}"]`);if(!el)return;
  const b=LB[k],f=LBF[GAMES[k].db]||{what:'',fmt:v=>v};
  if(!uid()){
-  const fake=['crane-jaune','fantome-cyan','chat-orange','slime-violet','crane-rose'].map((a,i)=>`<li><span class="rk${i<3?' r'+(i+1):''}">${i+1}</span>${avaSvg(a,26)}<span class="nm">${'Joueur'.padEnd(6+i%3,'•')}</span><span class="sc">${f.fmt(GAMES[k].db==='ponton'?[502,401,303,302,201][i]:[1840,1260,960,610,330][i]*(GAMES[k].db==='slime'?.1:1))}</span></li>`).join('');
+  const fake=['crane-jaune','fantome-cyan','chat-orange','slime-violet','crane-rose'].map((a,i)=>`<li><span class="rk${i<3?' r'+(i+1):''}">${i+1}</span>${avaSvg(a,26)}<span class="nm">${'Joueur'.padEnd(6+i%3,'•')}</span><span class="sc">${f.fmt(GAMES[k].db==='ponton'?[5014250029,4000820025,3000420015,3000240016,2000125007][i]:[1840,1260,960,610,330][i]*(GAMES[k].db==='slime'?.1:1))}</span></li>`).join('');
   el.innerHTML=`<p class="lb-k">${f.what}</p><div class="lb-lock"><ol aria-hidden="true">${fake}</ol><div class="cta"><svg class="pi" viewBox="0 0 8 8" aria-hidden="true"><use href="#i-user"/></svg><b>Réservé aux membres</b><p>Crée ton compte gratuit pour voir le classement et y entrer avec tes records.</p><a class="btn sm" href="#compte">CRÉER MON COMPTE</a></div></div>`;
   return;
  }
