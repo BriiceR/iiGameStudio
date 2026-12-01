@@ -1,4 +1,5 @@
 [
+  {"app": "ponton", "v": 4, "date": "2026-12-01T20:45", "notes": ["Poissons épiques et légendaires plus faciles à trouver : il y a toujours un épique possible, il pleut plus souvent et l'Esprit du lac compte deux fois plus.", "Amitié de Marius plus rapide : nouvelle commande peu après chaque livraison, poissons offerts mieux récompensés, paliers plus courts à partir du niveau 7.", "Leurres plus accessibles : 5 offerts par Marius, plus de leurres dans ses commandes, et une recette à l'établi avec un coquillage nacré."]},
   {"app": "store", "v": 23, "date": "2026-11-30T20:45", "notes": ["Classement de Petit Ponton sur deux lignes : la rareté, puis l'espèce et son poids.", "Tableau de bord admin : Petit Ponton apparaît dans la courbe des parties."]},
   {"app": "ponton", "v": 3, "date": "2026-11-30T13:30", "notes": ["Classement : à rareté égale, le plus gros poisson passe devant. La fiche affiche la rareté, l'espèce et son poids."]},
   {"app": "ponton", "v": 2, "date": "2026-11-30T12:45", "notes": ["Le jeu remplit tout l'écran une fois installé sur iPhone."]},

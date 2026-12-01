@@ -258,7 +258,7 @@ const NB=' ';
 /* ---------- Données ---------- */
 const RAR=['Commun','Peu commun','Rare','Épique','Légendaire'];
 const RCOL=['#8d98a3','#4caf63','#3d8fe0','#9b59d0','#e8a317'];
-const BASE=[62,25,9,3,.7];
+const BASE=[62,25,9,4,1];
 const PER={matin:'Matin',journee:'Journée',soir:'Soir',nuit:'Nuit'};
 const WEA={soleil:'Soleil',nuages:'Nuageux',pluie:'Pluie'};
 const ALL='all';
@@ -287,11 +287,11 @@ const SP=[
  {id:'ombre',n:'Ombre commun',r:2,t:['matin'],w:['soleil','nuages'],kg:[.4,2],cm:[30,55],p:75,c:'#8a8aa0',b:'#e6e4f0',f:'#a04a8a',pat:'scales',h:.32,d:.55},
  {id:'lotte',n:'Lotte de rivière',r:2,t:['nuit'],w:ALL,kg:[.5,3],cm:[30,70],p:80,c:'#5a5a32',b:'#c9c08a',f:'#4a4a2a',pat:'spots',h:.2,d:.6},
  {id:'esturgeon',n:'Esturgeon',r:3,t:['matin'],w:['nuages','pluie'],kg:[10,60],cm:[100,220],p:260,c:'#5b6470',b:'#d9dce0',f:'#4b5460',pat:'plates',h:.2,d:.8},
- {id:'lune',n:"Lune d'argent",r:3,t:['nuit'],w:['soleil','nuages'],kg:[.5,3],cm:[20,40],p:300,c:'#c9d3e6',b:'#ffffff',f:'#9fb3d9',pat:'glow',h:.6,d:.78},
- {id:'cristal',n:'Carpe de cristal',r:3,t:ALL,w:['pluie'],kg:[2,10],cm:[40,80],p:320,c:'#a6e3f0',b:'#eafcff',f:'#7fd0e6',pat:'crystal',h:.42,d:.82,carp:1},
- {id:'emeraude',n:'Brochet d’émeraude',r:3,t:['soir'],w:['pluie'],kg:[4,16],cm:[70,130],p:300,c:'#2fae7a',b:'#c9f5df',f:'#7ff0c0',pat:'crystal',h:.22,d:.82},
+ {id:'lune',n:"Lune d'argent",r:3,t:['nuit'],w:ALL,kg:[.5,3],cm:[20,40],p:300,c:'#c9d3e6',b:'#ffffff',f:'#9fb3d9',pat:'glow',h:.6,d:.78},
+ {id:'cristal',n:'Carpe de cristal',r:3,t:['matin','journee'],w:ALL,kg:[2,10],cm:[40,80],p:320,c:'#a6e3f0',b:'#eafcff',f:'#7fd0e6',pat:'crystal',h:.42,d:.82,carp:1},
+ {id:'emeraude',n:'Brochet d’émeraude',r:3,t:['soir'],w:ALL,kg:[4,16],cm:[70,130],p:300,c:'#2fae7a',b:'#c9f5df',f:'#7ff0c0',pat:'crystal',h:.22,d:.82},
  {id:'nacre',n:'Ablette de nacre',r:3,t:ALL,w:ALL,coup:8,kg:[.05,.2],cm:[12,20],p:280,c:'#e9d6f0',b:'#ffffff',f:'#bfe3f5',pat:'glow',h:.27,d:.75},
- {id:'ancetre',n:"L'Ancêtre du lac",r:4,t:['nuit'],w:['pluie'],kg:[60,150],cm:[200,320],p:1500,c:'#2b3a3a',b:'#7f9a90',f:'#22302f',pat:'moss',h:.3,d:.95,wh:1},
+ {id:'ancetre',n:"L'Ancêtre du lac",r:4,t:['nuit'],w:['nuages','pluie'],kg:[60,150],cm:[200,320],p:1500,c:'#2b3a3a',b:'#7f9a90',f:'#22302f',pat:'moss',h:.3,d:.95,wh:1},
  {id:'koidore',n:'Koï doré',r:4,t:['journee'],w:['soleil'],kg:[5,15],cm:[60,100],p:1800,c:'#f4c430',b:'#fff1a8',f:'#ffd94a',pat:'gold',h:.4,d:.97,carp:1},
  {id:'millenaire',n:'Esturgeon millénaire',r:4,t:['matin'],w:['pluie'],kg:[80,200],cm:[250,380],p:1600,c:'#4f6070',b:'#cfd6dc',f:'#3f505e',pat:'plates',h:.2,d:.96,wh:1},
 ];
@@ -365,7 +365,7 @@ const NR=[0,1,2,3,4].map(r=>SP.filter(s=>s.r===r).length);
 function affin(s,night){const b=BAITS[S.bait],am=S.amorce&&AMORCES[S.amorce.id],c=comboNow();
  return Math.min(s.r>=3?3:4.5,famMul(b.aff,s,night)*famMul(am&&am.aff,s,night)*famMul(c&&c.aff,s,night))}
 function rarBonus(pw=.5,perfect=false){const b=BAITS[S.bait],am=S.amorce&&AMORCES[S.amorce.id],c=comboNow();
- const x=(.5*pw-.2+(perfect?.15:0))+(b.rb||0)+(ROD().m-1)+Math.min(.4,.03*(S.pity||0))+(S.catLuck>0?CAT_T[catLv()].b:0)+(S.lake||0)/250+(am&&am.rb||0)+(c&&c.id==='coup'?Math.min(.5,.05*(S.coup||0)):0);
+ const x=(.5*pw-.2+(perfect?.15:0))+(b.rb||0)+(ROD().m-1)+Math.min(.4,.03*(S.pity||0))+(S.catLuck>0?CAT_T[catLv()].b:0)+(S.lake||0)/125+(am&&am.rb||0)+(c&&c.id==='coup'?Math.min(.5,.05*(S.coup||0)):0);
  return clamp(x,-.2,1.5)}
 function baitWait(){const b=BAITS[S.bait],c=comboNow();let w=b.wait;if(b.dayW&&period()!=='nuit')w=b.dayW;if(S.amorce&&AMORCES[S.amorce.id].wait)w*=AMORCES[S.amorce.id].wait;if(c&&c.wait)w*=c.wait;return w}
 function bestBait(s){let best=null,bv=1.01;for(const id in BAITS){const v=famMul(BAITS[id].aff,s,true);if(v>bv){bv=v;best=id}}return best}
@@ -582,9 +582,11 @@ function fightUpdate(dt){
  f.prog+=f.in?.23/(1+f.d*.9)*dt:(f.t<.8-.1*(f.r||0)?0:-rod.loss*(.75+f.d*1.2)*(1+.12*(f.r||0))*dt);
  if(f.prog>=1)caught();else if(f.prog<=0)escaped();
 }
-function advance(min){const before=S.min;S.min+=min;if(S.min>=1440)S.min-=1440;if(before<360&&S.min>=360)newDay()}
+const gtime=()=>S.day*1440+S.min;
+function advance(min){const before=S.min;S.min+=min;if(S.min>=1440)S.min-=1440;if(before<360&&S.min>=360)newDay();
+ if(S.ordPend>0&&gtime()>=S.ordAt&&(S.orders||[]).length<3){S.orders.push(makeOrder());S.ordPend--;S.ordAt=S.ordPend?gtime()+120:0;toast('Marius a une nouvelle commande');if(G.tab==='shop')renderShop()}}
 function tickClock(dt){advance(dt*2.4)}
-function newDay(){S.day++;const r=Math.random();S.weather=r<.5?'soleil':r<.8?'nuages':'pluie';S.ch=makeChallenge();S.orders=(S.orders||[]).filter(o=>S.day-o.day<3);while(S.orders.length<3)S.orders.push(makeOrder());toast(`Jour ${S.day} · ${WEA[S.weather]}`);pickRumor();setTimeout(()=>toast('Marius a entendu une nouvelle rumeur… passe à sa cabane'),2600);if(catLv()>=2){const ok=Object.keys(CROPS).filter(k=>CROPS[k].lv<=friendLv()),sd=ok[ri(0,ok.length-1)],nb=catLv()>=4?3:2;S.seeds[sd]=(S.seeds[sd]||0)+nb;setTimeout(()=>{sfx('purr');toast(`Ton chat revient de sa balade avec ${nb} graines de ${CROPS[sd].n.toLowerCase()}`)},5200)}save();renderHud()}
+function newDay(){S.day++;const r=Math.random();S.weather=r<.4?'soleil':r<.67?'nuages':'pluie';S.ch=makeChallenge();S.orders=(S.orders||[]).filter(o=>S.day-o.day<3);while(S.orders.length<3)S.orders.push(makeOrder());S.ordPend=0;S.ordAt=0;toast(`Jour ${S.day} · ${WEA[S.weather]}`);pickRumor();setTimeout(()=>toast('Marius a entendu une nouvelle rumeur… passe à sa cabane'),2600);if(catLv()>=2){const ok=Object.keys(CROPS).filter(k=>CROPS[k].lv<=friendLv()),sd=ok[ri(0,ok.length-1)],nb=catLv()>=4?3:2;S.seeds[sd]=(S.seeds[sd]||0)+nb;setTimeout(()=>{sfx('purr');toast(`Ton chat revient de sa balade avec ${nb} graines de ${CROPS[sd].n.toLowerCase()}`)},5200)}save();renderHud()}
 function update(dt){
  G.t+=dt;
  if(G.mode!=='card'&&!window.TITLE)tickClock(dt);
@@ -1125,8 +1127,8 @@ function openTre(id){
 function makeOrder(easy){
  const day=S.day,r=easy?0:Math.random();
  if(r<.55){const pool=SP.filter(s=>s.r===0||(!easy&&s.r===1)),s=pool[ri(0,pool.length-1)],n=s.r===0?ri(2,3):1;const o={k:'sp',id:s.id,n,reward:Math.round(s.p*n*2+25),day};if(!easy&&Math.random()<.35)o.bonus={bait:Math.random()<.5?'mais':'ver',n:3};return o}
- if(r<.8){const pool=SP.filter(s=>s.r<=1&&s.kg[1]>=1),s=pool[ri(0,pool.length-1)];return{k:'kg',id:s.id,kg:Math.round((s.kg[0]+(s.kg[1]-s.kg[0])*.55)*10)/10,n:1,reward:Math.round(s.p*4+40),day}}
- return{k:'rare',r:2,n:1,reward:180,day,bonus:{bait:'leurre',n:2}};
+ if(r<.8){const pool=SP.filter(s=>s.r<=1&&s.kg[1]>=1),s=pool[ri(0,pool.length-1)];const o={k:'kg',id:s.id,kg:Math.round((s.kg[0]+(s.kg[1]-s.kg[0])*.55)*10)/10,n:1,reward:Math.round(s.p*4+40),day};if(Math.random()<.35)o.bonus={bait:'leurre',n:2};return o}
+ return{k:'rare',r:2,n:1,reward:180,day,bonus:{bait:'leurre',n:3}};
 }
 const orderMatch=(o,f)=>o.k==='sp'?f.id===o.id:o.k==='kg'?f.id===o.id&&f.kg>=o.kg:byId[f.id].r>=o.r;
 const orderHave=o=>S.creel.filter(f=>orderMatch(o,f)).length;
@@ -1137,7 +1139,7 @@ function deliver(i,el){
  S.creel=S.creel.filter(f=>!picked.includes(f));S.st.orders++;
  if(o.bonus)S.baits[o.bonus.bait]+=o.bonus.n;
  const sd=randSeed();S.seeds[sd]=(S.seeds[sd]||0)+3;
- S.orders.splice(i,1);sfx('sparkle');mariusDo('laugh');addCompost(2);
+ S.orders.splice(i,1);S.ordPend=(S.ordPend||0)+1;if(!S.ordAt)S.ordAt=gtime()+120;sfx('sparkle');mariusDo('laugh');addCompost(2);
  addFriend(orderXp(o));renderShop();renderHud();
  toast(`Merci ! Marius t’offre 3 graines de ${CROPS[sd].n.toLowerCase()}${o.bonus?' et '+o.bonus.n+' '+BAITS[o.bonus.bait].n.toLowerCase():''}, et les restes pour ton compost`);save();
 }
@@ -1470,7 +1472,8 @@ function mariusTick(){
  x.drawImage(AWN,0,0,Wc,Hc);
 }
 /* ========== Économie sans argent : liens, potager ========== */
-const FXP=[0,15,40,80,140,220,320,450,600,800,1050,1350,1700,2100,2600,3200];
+const FXP=[0,15,40,80,140,220,320,420,530,680,870,1100,1360,1660,2040,2490];
+const FXP_OLD=[0,15,40,80,140,220,320,450,600,800,1050,1350,1700,2100,2600,3200];
 const friendLv=()=>{const x=S.fxp||0;let l=0;for(let i=0;i<FXP.length;i++)if(x>=FXP[i])l=i;return l};
 const CXP=[0,8,20,38,62,95];
 const catLv=()=>{const x=S.cxp||0;let l=0;for(let i=0;i<CXP.length;i++)if(x>=CXP[i])l=i;return l};
@@ -1493,6 +1496,7 @@ const RECIPES=[
  {id:'parfum',n:'Amorce parfumée',need:{herbes:2},out:{am:'parfum',n:1}},
  {id:'royale',n:'Amorce royale',need:{lune:1,herbes:1,fraise:1},out:{am:'royale',n:1}},
  {id:'fond',n:'Amorce de fond',need:{ble:2},needB:{ver:3},out:{am:'fond',n:1}},
+ {id:'leurre',n:'Leurre brillant',need:{},needI:{coquillage:1},out:{bait:'leurre',n:3}},
 ];
 const PLOTS=[2,3,3,3,3,4,4,4,4,5,5,5,5,6,6,6];
 const plotsNow=()=>PLOTS[friendLv()];
@@ -1500,7 +1504,7 @@ const MIN=60000,COMPOST_T=6*MIN;
 const LVR={
  1:{t:'Un 3e bac au potager'},
  2:{seeds:{fraise:3},t:'Des graines de fraise'},
- 3:{gear:['float'],t:'Le flotteur sensible'},
+ 3:{gear:['float'],bait:{leurre:5},t:'Le flotteur sensible et 5 leurres brillants'},
  4:{rod:'fibre',t:'La canne en fibre'},
  5:{t:'Un 4e bac au potager'},
  6:{cap:1,t:'Un filet de 30 places'},
@@ -1523,10 +1527,14 @@ function grant(lv){const r=LVR[lv];if(!r)return;
  if(r.cap)S.cap=Math.max(S.cap||0,r.cap);
  if(r.bait)for(const k in r.bait)S.baits[k]=(S.baits[k]||0)+r.bait[k];
 }
-function addFriend(x){const b=friendLv();S.fxp=(S.fxp||0)+x;const n=friendLv();for(let l=b+1;l<=n;l++){grant(l);const t=LVR[l]?LVR[l].t:'';setTimeout(()=>{sfx('sparkle');toast(`Amitié niveau ${l+1} ! Marius t’offre : ${t}`)},700+(l-b-1)*2700)}}
+function addFriend(x){S.fxp=(S.fxp||0)+x;syncGifts()}
+function syncGifts(){if(S.lvg==null){const x=S.fxp||0;let l=0;for(let i=0;i<FXP_OLD.length;i++)if(x>=FXP_OLD[i])l=i;S.lvg=l}
+ const b=S.lvg,n=friendLv();if(n<=b)return;S.lvg=n;
+ for(let l=b+1;l<=n;l++){grant(l);const t=LVR[l]?LVR[l].t:'';setTimeout(()=>{sfx('sparkle');toast(`Amitié niveau ${l+1} ! Marius t’offre : ${t}`)},700+(l-b-1)*2700)}}
+function migrateBal3(){syncGifts();if(!S._lure5&&S.lvg>=3){S._lure5=1;S.baits.leurre=(S.baits.leurre||0)+5;setTimeout(()=>toast('Marius te glisse 5 leurres brillants : il en avait oublié dans sa cabane'),2500)}S._lure5=1}
 function addCat(x){const b=catLv();S.cxp=(S.cxp||0)+x;const n=catLv();if(n>b){const g=CATG[n];if(g){if(g.scarf&&!S.scarves.includes(g.scarf))S.scarves.push(g.scarf);if(g.gear)g.gear.forEach(k=>S.gear[k]=1)}setTimeout(()=>{sfx('purr');toast(`Le chat t’adore un peu plus : ${CAT_T[n].n} ! ${CAT_T[n].t}${g?'. Marius te donne '+g.t+' pour lui':''}`)},1800)}}
 function addLake(x){S.lake=clamp((S.lake||0)+x,S.ended?50:0,100)}
-const GIFTXP=[1,1,2,4,8],TREXP=[2,4,7,14,28],RELXP=[2,4,7,12,18],CATXP=[2,3,5,8,12];
+const GIFTXP=[2,3,5,9,16],TREXP=[2,4,7,14,28],RELXP=[2,4,7,12,18],CATXP=[2,3,5,8,12];
 function randSeed(){const ok=Object.keys(CROPS).filter(k=>friendLv()>=CROPS[k].lv);return ok[ri(0,ok.length-1)]}
 function fmtDur(ms){ms=Math.max(0,ms);const m=Math.ceil(ms/MIN);if(m<60)return m+NB+'min';return Math.floor(m/60)+NB+'h'+(m%60?NB+String(m%60).padStart(2,'0'):'')}
 function plotState(p){if(!p||!p.c)return{st:'empty'};const c=CROPS[p.c],dur=c.dur*MIN*(p.w?.7:1)*(p.e?.5:1),el=Date.now()-p.t0,u=clamp(el/dur,0,1);return{st:u>=1?'ready':'grow',u,left:dur-el}}
@@ -1799,7 +1807,7 @@ function cloudPush(now){
  cloudT=setTimeout(()=>{if(cloudBusy){cloudAgain=true;return}cloudBusy=true;dirty=false;cloudLast=Date.now();
   cloudDoc.set(JSON.parse(JSON.stringify(S))).then(()=>{cloudState='ok'},()=>{cloudState='erreur';dirty=true}).then(()=>{cloudBusy=false;cloudUI();if(cloudAgain){cloudAgain=false;cloudPush()}})},wait);
 }
-function cloudAdopt(d){S=loadFrom(d);if(!S.orders)S.orders=[makeOrder(true),makeOrder(true),makeOrder()];if(!S.ch)S.ch=makeChallenge();if(!S.rumor||S.rumor.day!==S.day)pickRumor();if(S.tuto===undefined)S.tuto='done';try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}cabKey=null;tutoShown='';renderHud();if($('#ttInfo')){const n=Object.keys(S.dex||{}).length;$('#ttInfo').textContent=`Jour ${S.day} · ${n} / ${SP.length} espèces${S.ended?' · Gardien du lac':''}`;$('#ttPlay').textContent='Continuer'}}
+function cloudAdopt(d){S=loadFrom(d);migrateBal3();if(!S.orders)S.orders=[makeOrder(true),makeOrder(true),makeOrder()];if(!S.ch)S.ch=makeChallenge();if(!S.rumor||S.rumor.day!==S.day)pickRumor();if(S.tuto===undefined)S.tuto='done';try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}cabKey=null;tutoShown='';renderHud();if($('#ttInfo')){const n=Object.keys(S.dex||{}).length;$('#ttInfo').textContent=`Jour ${S.day} · ${n} / ${SP.length} espèces${S.ended?' · Gardien du lac':''}`;$('#ttPlay').textContent='Continuer'}}
 function cloudSafe(){return window.TITLE||(G.mode==='idle'&&G.tab==='peche'&&!(G.pop&&G.pop.pending))}
 function cloudTick(){if(cloudWaiting&&cloudSafe()){const d=cloudWaiting;cloudWaiting=null;cloudAdopt(d);if(!window.TITLE)toast('Partie récupérée depuis ton compte iiGameStudio')}}
 function cloudConnect(){
@@ -1850,8 +1858,8 @@ function renderGarden(){
   <button class="mini ${rd?'':'off'}" style="width:100%;margin-top:12px" data-act="gcollect">Récupérer${rd?` · ${3*rd} vers, ${rd} engrais`:''}</button></div>
   <div class="gs-row soft" style="margin-top:10px;align-items:flex-start"><div style="flex:1"><div class="nm" style="font-size:14px">D’où viennent les restes ?</div><div class="rs">Les arêtes quand tu nourris ton chat, les épluchures que Marius te rend quand tu lui offres du poisson ou livres une commande, et les fanes de tes récoltes. Chaque reste donne 3 vers et 1 engrais en ${Math.round(COMPOST_T/MIN)} minutes.</div></div></div>`;
  }else{
-  body=RECIPES.map(r=>{if(Object.keys(r.need).some(k=>CROPS[k].lv>friendLv())&&!(r.out.bait?knB(r.out.bait):knA(r.out.am)))return`<div class="gs-row locked"><span class="gic" style="width:40px;height:40px;flex:none;filter:brightness(0) opacity(.3)">${r.out.bait?bimg(r.out.bait):aimg(r.out.am)}</span><div style="flex:1"><div class="nm">Recette secrète</div><div class="rs">Il te manque des graines que Marius n’a pas encore</div></div></div>`;const out=r.out.bait?BAITS[r.out.bait]:AMORCES[r.out.am],have=r.out.bait?(S.baits[r.out.bait]||0):(S.am[r.out.am]||0);
-   const need=[...Object.entries(r.need).map(([k,v])=>[CROPS[k].n,S.crops[k]||0,v]),...Object.entries(r.needB||{}).map(([k,v])=>[BAITS[k].n,S.baits[k]||0,v])];
+  body=RECIPES.map(r=>{if(r.needI&&Object.keys(r.needI).some(k=>!(S.tre&&S.tre[k])))return`<div class="gs-row locked"><span class="gic" style="width:40px;height:40px;flex:none;filter:brightness(0) opacity(.3)">${bimg(r.out.bait)}</span><div style="flex:1"><div class="nm">Recette secrète</div><div class="rs">Il faut un trésor que tu n’as jamais repêché</div></div></div>`;if(Object.keys(r.need).some(k=>CROPS[k].lv>friendLv())&&!(r.out.bait?knB(r.out.bait):knA(r.out.am)))return`<div class="gs-row locked"><span class="gic" style="width:40px;height:40px;flex:none;filter:brightness(0) opacity(.3)">${r.out.bait?bimg(r.out.bait):aimg(r.out.am)}</span><div style="flex:1"><div class="nm">Recette secrète</div><div class="rs">Il te manque des graines que Marius n’a pas encore</div></div></div>`;const out=r.out.bait?BAITS[r.out.bait]:AMORCES[r.out.am],have=r.out.bait?(S.baits[r.out.bait]||0):(S.am[r.out.am]||0);
+   const need=[...Object.entries(r.need).map(([k,v])=>[CROPS[k].n,S.crops[k]||0,v]),...Object.entries(r.needB||{}).map(([k,v])=>[BAITS[k].n,S.baits[k]||0,v]),...Object.entries(r.needI||{}).map(([k,v])=>[byTre[k].n,S.items[k]||0,v])];
    const ok=need.every(x=>x[1]>=x[2]);
    return`<div class="gs-row"><span class="gic" style="width:40px;height:40px;flex:none">${r.out.bait?bimg(r.out.bait):aimg(r.out.am)}</span><div style="flex:1"><div class="nm">${r.n} <span class="sub sm">×${r.out.n}${have?' · tu en as '+have:''}</span></div><div class="need">${need.map(([nm,h,v])=>`<span class="${h>=v?'':'no'}">${nm} ${h}/${v}</span>`).join('')}</div></div><button class="mini ${ok?'':'off'}" data-act="gcraft" data-id="${r.id}">Faire</button></div>`}).join('')+`<p class="sub sm">Les amorces se lancent depuis le pot d’appâts et durent 8 lancers.</p>`;
  }
@@ -1929,7 +1937,7 @@ function act(a,id,el){
  else if(a==='gpick'){gPick=+id;renderGarden()}
  else if(a==='gtab'){gTab=id;gPick=-1;sfx('ui');renderGarden();$('#p-garden .dw-body').scrollTop=0}
  else if(a==='btab'){bTab=id;sfx('ui');renderBait();$('#p-bait .dw-body').scrollTop=0}
- else if(a==='pickbait'){const n=id==='pain'?1:(S.baits[id]||0);if(!knB(id)){toast('Un appât encore inconnu… à découvrir');return}if(!n){toast(id==='leurre'?'Marius t’en offre avec son amitié et ses commandes':'Tu n’en as plus : fabrique-en à l’établi du potager');return}if(S.bait!==id)S.coup=0;S.bait=id;sfx('ui');save();renderHud();renderBait();setTimeout(()=>{if(G.tab==='bait')setTab('peche')},260)}
+ else if(a==='pickbait'){const n=id==='pain'?1:(S.baits[id]||0);if(!knB(id)){toast('Un appât encore inconnu… à découvrir');return}if(!n){toast(id==='leurre'?'Marius en offre avec ses commandes, et l’établi en fabrique avec un coquillage nacré':'Tu n’en as plus : fabrique-en à l’établi du potager');return}if(S.bait!==id)S.coup=0;S.bait=id;sfx('ui');save();renderHud();renderBait();setTimeout(()=>{if(G.tab==='bait')setTab('peche')},260)}
  else if(a==='throwam'){if(S.amorce){toast('Une amorce est déjà dans l’eau');return}if(!(S.am[id]>0)){toast('Fabrique-la à l’établi du potager');return}S.am[id]--;S.amorce={id,n:8};sfx('plouf');toast(`${AMORCES[id].n} lancée pour 8 lancers`);save();setTab('peche')}
  else if(a==='goetabli'){gTab='etabli';setTab('garden')}
  else if(a==='deliver'&&(()=>{const o=S.orders[+id];if(o&&orderHave(o)<o.n){const m=o.n-orderHave(o);toast(`Il te manque encore ${m} poisson${m>1?'s':''} pour cette commande`);return true}})()){}
@@ -1949,8 +1957,8 @@ function act(a,id,el){
  else if(a==='gharvest'){const p=S.plots[+id];if(p&&plotState(p).st==='ready'){const c=CROPS[p.c];S.crops[p.c]=(S.crops[p.c]||0)+c.y;let extra='';if(Math.random()<.5){S.seeds[p.c]=(S.seeds[p.c]||0)+1;extra=' et 1 graine'}S.plots[+id]=null;sfx('sparkle');addCompost(1);toast(`Récolte : ${c.n} ×${c.y}${extra}`);save();renderGarden()}}
  else if(a==='gcollect'&&!compostReady()){toast(S.compost&&S.compost.n?'Le compost travaille encore':'Le composteur est vide pour l’instant')}
  else if(a==='gcollect'){const rd=compostReady();if(rd){S.baits.ver=(S.baits.ver||0)+3*rd;S.engrais=(S.engrais||0)+rd;S.compost.n-=rd;S.compost.t0+=rd*COMPOST_T;if(!S.compost.n)S.compost.t0=0;sfx('sparkle');toast(`+${3*rd} vers de terre et +${rd} engrais`);save();renderGarden();renderHud()}}
- else if(a==='gcraft'&&(()=>{const r=RECIPES.find(x=>x.id===id);const miss=[...Object.entries(r.need).filter(([k,v])=>(S.crops[k]||0)<v).map(([k,v])=>`${v-(S.crops[k]||0)} ${CROPS[k].n.toLowerCase()}`),...Object.entries(r.needB||{}).filter(([k,v])=>(S.baits[k]||0)<v).map(([k,v])=>`${v-(S.baits[k]||0)} ${BAITS[k].n.toLowerCase()}`)];if(miss.length){toast('Il te manque '+miss.join(' et '));return true}})()){}
- else if(a==='gcraft'){const r=RECIPES.find(x=>x.id===id);if(r&&Object.entries(r.need).every(([k,v])=>(S.crops[k]||0)>=v)&&Object.entries(r.needB||{}).every(([k,v])=>(S.baits[k]||0)>=v)){for(const[k,v]of Object.entries(r.need))S.crops[k]-=v;for(const[k,v]of Object.entries(r.needB||{}))S.baits[k]-=v;if(r.out.bait)S.baits[r.out.bait]=(S.baits[r.out.bait]||0)+r.out.n;else S.am[r.out.am]=(S.am[r.out.am]||0)+r.out.n;sfx('sparkle');toast(`${r.n} ×${r.out.n} fabriqué${r.out.n>1?'s':''} ! À choisir dans le pot d’appâts`);save();renderGarden();renderHud()}}
+ else if(a==='gcraft'&&(()=>{const r=RECIPES.find(x=>x.id===id);const miss=[...Object.entries(r.need).filter(([k,v])=>(S.crops[k]||0)<v).map(([k,v])=>`${v-(S.crops[k]||0)} ${CROPS[k].n.toLowerCase()}`),...Object.entries(r.needB||{}).filter(([k,v])=>(S.baits[k]||0)<v).map(([k,v])=>`${v-(S.baits[k]||0)} ${BAITS[k].n.toLowerCase()}`),...Object.entries(r.needI||{}).filter(([k,v])=>(S.items[k]||0)<v).map(([k,v])=>`${v-(S.items[k]||0)} ${byTre[k].n.toLowerCase()}`)];if(miss.length){toast('Il te manque '+miss.join(' et '));return true}})()){}
+ else if(a==='gcraft'){const r=RECIPES.find(x=>x.id===id);if(r&&Object.entries(r.need).every(([k,v])=>(S.crops[k]||0)>=v)&&Object.entries(r.needB||{}).every(([k,v])=>(S.baits[k]||0)>=v)&&Object.entries(r.needI||{}).every(([k,v])=>(S.items[k]||0)>=v)){for(const[k,v]of Object.entries(r.need))S.crops[k]-=v;for(const[k,v]of Object.entries(r.needB||{}))S.baits[k]-=v;for(const[k,v]of Object.entries(r.needI||{}))S.items[k]-=v;if(r.out.bait)S.baits[r.out.bait]=(S.baits[r.out.bait]||0)+r.out.n;else S.am[r.out.am]=(S.am[r.out.am]||0)+r.out.n;sfx('sparkle');toast(`${r.n} ×${r.out.n} fabriqué${r.out.n>1?'s':''} ! À choisir dans le pot d’appâts`);save();renderGarden();renderHud()}}
  else if(a==='growfast'){(S.plots||[]).forEach(p=>{if(p&&p.c)p.t0-=3*3600e3});if(S.compost&&S.compost.n)S.compost.t0-=3*3600e3;save();toast('Le potager a avancé de 3 heures')}
 
  else if(a==='unlockall'){SP.forEach(sp=>{if(!S.dex[sp.id]){const r=.6;S.dex[sp.id]={n:1,kg:+(sp.kg[0]+(sp.kg[1]-sp.kg[0])*r).toFixed(2),cm:Math.round(sp.cm[0]+(sp.cm[1]-sp.cm[0])*r),day:S.day}}});TRE.forEach(t=>{if(!S.tre[t.id])S.tre[t.id]=1});save();sfx('sparkle');toast('Bestiaire entièrement débloqué !');setTab('dex')}
@@ -1975,7 +1983,7 @@ function act(a,id,el){
  else if(a==='reend'){startEnding()}
  else if(a==='retuto'){S.tuto='cast';tutoShown='';tutoSeen={};save();setTab('peche')}
  else if(a==='resetstats'){if(el.dataset.armed){S.st=fresh().st;S.pity=0;save();renderStats();toast('Stats remises à zéro. Ta collection et ton matériel ne changent pas.')}else{el.dataset.armed='1';el.textContent='Sûr ? Touche encore pour effacer les stats';setTimeout(()=>{if(el.isConnected){delete el.dataset.armed;el.textContent='Remettre les stats à zéro'}},3000)}}
- else if(a==='reset'){if(el.dataset.armed){S=fresh();S._eco=1;S.ch=makeChallenge();S.orders=[makeOrder(true),makeOrder(true),makeOrder()];Object.assign(G,{mode:'idle',bob:null,f:null,ripples:[],parts:[],msgs:[]});save();renderStats();renderHud();toast('Nouvelle partie, bonne pêche !')}else{el.dataset.armed='1';el.textContent='Sûr ? Touche encore pour tout effacer';setTimeout(()=>{if(el.isConnected){delete el.dataset.armed;el.textContent='Recommencer la partie'}},3000)}}
+ else if(a==='reset'){if(el.dataset.armed){S=fresh();S._eco=1;migrateBal3();S.ch=makeChallenge();S.orders=[makeOrder(true),makeOrder(true),makeOrder()];Object.assign(G,{mode:'idle',bob:null,f:null,ripples:[],parts:[],msgs:[]});save();renderStats();renderHud();toast('Nouvelle partie, bonne pêche !')}else{el.dataset.armed='1';el.textContent='Sûr ? Touche encore pour tout effacer';setTimeout(()=>{if(el.isConnected){delete el.dataset.armed;el.textContent='Recommencer la partie'}},3000)}}
 }
 
 /* ---------- Événements ---------- */
@@ -2031,6 +2039,7 @@ if(!S.tuto||S.tuto==='done'){if((S.navHint||0)<3){S.navHint=3;setTimeout(functio
 let last=performance.now();
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;if((G.tab==='peche'||SHEETS.includes(G.tab))&&W>0){Z=lay();if(G.tab==='peche')update(dt);else G.t+=dt;draw()}if(G.tab==='shop')mariusTick();if(now-(window._rT||0)>800){window._rT=now;renderRates()}tutoTick();milestoneTick();cloudTick();$('#app').classList.toggle('charging',G.mode==='charge');if(G.tab==='garden'&&gPick<0&&now-(window._gT||0)>3000){window._gT=now;renderGarden()}musicTick();requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
+migrateBal3();
 }
 </script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/ponton/sw.js',{scope:'/ponton/'}).catch(()=>{}));</script>
