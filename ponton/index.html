@@ -317,22 +317,22 @@ const EQ={
  bambou:{slot:'canne',n:'Canne en bambou',r:0,zone:.34,loss:.14,win:.7,how:'Ta toute première canne.'},
  fibre:{slot:'canne',n:'Canne en fibre',r:1,zone:.37,loss:.12,win:.8,how:'Un cadeau d’amitié de Marius.',cond:()=>friendLv()>=4},
  carbone:{slot:'canne',n:'Canne en carbone',r:2,zone:.4,loss:.1,win:.9,R:2,how:'Un cadeau d’amitié de Marius.',cond:()=>friendLv()>=10},
- saule:{slot:'canne',n:'Canne de saule ancien',r:3,zone:.42,loss:.09,win:.95,R:3,E:1.5,ach:'Pêcher 10 poissons épiques',prog:()=>[S.st.byR[3]||0,10]},
- ancetre:{slot:'canne',n:'Canne de l’Ancêtre',r:4,zone:.44,loss:.08,win:1,R:4,E:1.2,L:.9,ach:'Pêcher ton premier poisson légendaire',prog:()=>[S.st.byR[4]||0,1]},
+ saule:{slot:'canne',n:'Canne de saule ancien',r:3,zone:.42,loss:.09,win:.95,R:3,E:1.5,ach:'Pêcher 20 poissons épiques',prog:()=>[S.st.byR[3]||0,20]},
+ ancetre:{slot:'canne',n:'Canne de l’Ancêtre',r:4,zone:.44,loss:.08,win:1,R:4,E:1.2,L:.9,ach:'Pêcher 2 poissons légendaires',prog:()=>[S.st.byR[4]||0,2]},
  simple:{slot:'moulinet',n:'Moulinet simple',r:0,reel:1,how:'Fourni avec ta première canne.'},
  fluide:{slot:'moulinet',n:'Moulinet fluide',r:1,reel:1.25,how:'Un cadeau d’amitié de Marius.',cond:()=>friendLv()>=8},
  nacre:{slot:'moulinet',n:'Moulinet nacré',r:2,reel:1.25,R:2,how:'Se fabrique à l’établi du potager.'},
- lunaire:{slot:'moulinet',n:'Moulinet d’argent lunaire',r:3,reel:1.3,R:3,E:1,ach:'Pêcher 50 poissons la nuit',prog:()=>[S.st.nightC||0,50]},
- abysses:{slot:'moulinet',n:'Moulinet des abysses',r:4,reel:1.35,R:4,E:1.2,L:.9,ach:'Pêcher 500 poissons',prog:()=>[S.st.caught||0,500]},
+ lunaire:{slot:'moulinet',n:'Moulinet d’argent lunaire',r:3,reel:1.3,R:3,E:1,ach:'Pêcher 100 poissons la nuit',prog:()=>[S.st.nightC||0,100]},
+ abysses:{slot:'moulinet',n:'Moulinet des abysses',r:4,reel:1.35,R:4,E:1.2,L:.9,ach:'Pêcher 1 000 poissons',prog:()=>[S.st.caught||0,1000]},
  rouge:{slot:'flotteur',n:'Flotteur rouge',r:0,ferr:0,how:'Le flotteur de tes débuts.'},
  sensible:{slot:'flotteur',n:'Flotteur sensible',r:1,ferr:.5,how:'Un cadeau d’amitié de Marius.',cond:()=>friendLv()>=3},
  plume:{slot:'flotteur',n:'Flotteur plume',r:2,ferr:.5,R:2,how:'Un cadeau de ton chat.',cond:()=>catLv()>=7},
- cristal:{slot:'flotteur',n:'Flotteur de cristal',r:3,ferr:.6,R:3,E:1,ach:'Remplir l’Esprit du lac à 100',prog:()=>[S.st.lake100||0,1]},
- aurore:{slot:'flotteur',n:'Flotteur d’aurore',r:4,ferr:.7,R:4,E:1.2,L:.9,ach:'Remplir l’Esprit du lac à 100 trois fois',prog:()=>[S.st.lake100||0,3]},
+ cristal:{slot:'flotteur',n:'Flotteur de cristal',r:3,ferr:.6,R:3,E:1,ach:'Remplir l’Esprit du lac à 100 deux fois',prog:()=>[S.st.lake100||0,2]},
+ aurore:{slot:'flotteur',n:'Flotteur d’aurore',r:4,ferr:.7,R:4,E:1.2,L:.9,ach:'Remplir l’Esprit du lac à 100 six fois',prog:()=>[S.st.lake100||0,6]},
  trefle:{slot:'charme',n:'Trèfle à quatre feuilles',r:1,R:1,how:'Un cadeau de ton chat.',cond:()=>catLv()>=3},
  ecaille:{slot:'charme',n:'Écaille d’or',r:2,R:2,how:'Repêche des trésors au fond du lac.',cond:()=>(S.st.treasures||0)>=15},
- medaillon:{slot:'charme',n:'Médaillon du pêcheur',r:3,R:3,E:1,ach:'Inscrire tous les poissons rares au bestiaire',prog:()=>{const l=SP.filter(x=>x.r===2);return[l.filter(x=>S.dex[x.id]).length,l.length]}},
- larme:{slot:'charme',n:'Larme du lac',r:4,R:4,E:1.2,L:.9,ach:'Atteindre l’amitié de Marius niveau 12',prog:()=>[friendLv()+1,12]},
+ medaillon:{slot:'charme',n:'Médaillon du pêcheur',r:3,R:3,E:1,ach:'Pêcher chaque poisson rare au moins deux fois',prog:()=>{const l=SP.filter(x=>x.r===2);return[l.filter(x=>S.dex[x.id]&&(S.dex[x.id].n||1)>=2).length,l.length]}},
+ larme:{slot:'charme',n:'Larme du lac',r:4,R:4,E:1.2,L:.9,ach:'Atteindre l’amitié de Marius niveau 20',prog:()=>[friendLv()+1,20]},
 };
 const EQ_IC={canne:'<svg viewBox="0 0 40 40"><path d="M6 36Q20 18 36 4" stroke="#8a5a3b" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="12" cy="29" r="3.2" fill="#c9c2b8" stroke="#6b6158" stroke-width="1.4"/><path d="M36 4v20" stroke="#bbb" stroke-width="1"/></svg>',
  moulinet:'<svg viewBox="0 0 40 40"><circle cx="20" cy="21" r="10" fill="#d8d2c8" stroke="#6b6158" stroke-width="2.4"/><circle cx="20" cy="21" r="3.4" fill="#6b6158"/><path d="M20 11V5M28 27l5 5" stroke="#6b6158" stroke-width="2.6" stroke-linecap="round"/></svg>',
@@ -344,7 +344,14 @@ const ROD=()=>{const it=eqItem('canne')||EQ.bambou;return{n:it.n,zone:it.zone,lo
 function eqStatTxt(it){const a=[];const P='\u00a0%';if(it.zone&&it.zone>.34)a.push('Zone de prise +'+Math.round((it.zone/.34-1)*100)+P);if(it.reel&&it.reel>1)a.push('Zone verte plus rapide +'+Math.round((it.reel-1)*100)+P);if(it.ferr)a.push('Ferrage +'+it.ferr.toLocaleString('fr-FR')+'\u00a0s');if(it.R)a.push('Rare +'+it.R+P);if(it.E)a.push('Épique +'+it.E.toLocaleString('fr-FR')+P);if(it.L)a.push('Légendaire +'+it.L.toLocaleString('fr-FR')+P);return a.join(' · ')||'Aucun bonus'}
 function eqMigrate(){if(!S.inv){const inv=['bambou','simple','rouge'];(S.rods||[]).forEach(r=>{const m=r==='doree'?'carbone':r;if(EQ[m]&&!inv.includes(m))inv.push(m)});if(S.gear&&S.gear.float&&!inv.includes('sensible'))inv.push('sensible');if(S.gear&&S.gear.reel&&!inv.includes('fluide'))inv.push('fluide');S.inv=inv;
   const best=sl=>inv.filter(k=>EQ[k].slot===sl).sort((a,b)=>EQ[b].r-EQ[a].r)[0]||null;S.eq={canne:best('canne'),moulinet:best('moulinet'),flotteur:best('flotteur'),charme:best('charme')}}
- if(!S.eq)S.eq={canne:'bambou',moulinet:'simple',flotteur:'rouge',charme:null};S.st.lake100=S.st.lake100||((S.lake||0)>=100?1:0);if(!S._nightFix){S._nightFix=1;S.st.nightC=Math.max(S.st.nightC||0,Math.round((S.st.caught||0)*.25))}eqCheck(true)}
+ if(!S.eq)S.eq={canne:'bambou',moulinet:'simple',flotteur:'rouge',charme:null};S.st.lake100=S.st.lake100||((S.lake||0)>=100?1:0);if(!S._nightFix){S._nightFix=1;S.st.nightC=Math.max(S.st.nightC||0,Math.round((S.st.caught||0)*.25))}
+ if(S._eqV!==2){S._eqV=2;const old=S.inv.slice(),inv=['bambou','simple','rouge'];let add=true;
+  while(add){add=false;for(const k in EQ){if(inv.includes(k))continue;const it=EQ[k],p=eqPrev(k);if(p&&!inv.includes(p))continue;
+   const ok=(it.cond&&it.cond())||(it.prog&&(()=>{const[a,b]=it.prog();return a>=b})())||(k==='nacre'&&old.includes(k));if(ok){inv.push(k);add=true}}}
+  const lost=old.filter(k=>!inv.includes(k));S.inv=inv;
+  for(const[sl]of EQ_SLOTS){if(S.eq[sl]&&!inv.includes(S.eq[sl])){S.eq[sl]=inv.filter(k=>EQ[k].slot===sl).sort((a,b)=>EQ[b].r-EQ[a].r)[0]||null}}
+  if(lost.length)setTimeout(()=>toast(`Ton matériel a été remis à niveau : ${lost.length} objet${lost.length>1?'s reviendront':' reviendra'} quand tu rempliras ${lost.length>1?'leurs':'son'} succès`),3000)}
+ eqCheck(true)}
 function eqGive(k,quiet){if(S.inv.includes(k))return;S.inv.push(k);if(!quiet)S.eqNew=Math.max(S.eqNew||0,EQ[k].r+1);const it=EQ[k],cur=eqItem(it.slot);if(!cur||cur.r<it.r)S.eq[it.slot]=k;
  if(!quiet)setTimeout(()=>{sfx('sparkle');toast(`${it.ach?'Succès ! ':''}${it.n} (${RAR[it.r].toLowerCase()}) rejoint ta caisse de matériel`)},900)}
 function eqPrev(k){const it=EQ[k];let best=null;for(const j in EQ){const o=EQ[j];if(o.slot===it.slot&&o.r<it.r&&(!best||o.r>EQ[best].r))best=j}return best}
