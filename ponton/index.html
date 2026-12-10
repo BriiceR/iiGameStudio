@@ -211,7 +211,7 @@ nav button:focus-visible,.btn:focus-visible,.chip:focus-visible,.card:focus-visi
 .tst{background:var(--paper);border:2px solid var(--wood);border-radius:14px;padding:8px 14px;font-weight:600;box-shadow:0 3px 0 var(--wood2);margin:6px auto;width:max-content;max-width:90%;animation:tst 2.6s forwards}
 @keyframes tst{0%{opacity:0;transform:translateY(10px)}10%,80%{opacity:1;transform:none}100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){.sheet,.tst,.bump{animation:none}}
-.hud .snd{flex:none;width:40px;padding:0}.eqic{width:42px;height:42px;flex:none;border-radius:13px;background:#fff;box-shadow:inset 0 0 0 2.5px var(--rc);display:grid;place-items:center}.eqic svg{width:30px;height:30px;display:block}.gs-row .tag{font-size:10.5px;padding:2px 7px;vertical-align:2px;margin-left:3px}.eqsum{display:flex;justify-content:space-around;gap:6px;background:var(--paper);border:2px solid var(--line);border-radius:14px;padding:8px 10px;margin-bottom:8px;font-size:13px}.eqsum span{display:flex;align-items:center;gap:5px;white-space:nowrap}.eqsum i{width:8px;height:8px;border-radius:50%}.eqsum b{font-variant-numeric:tabular-nums}html.sa #coins.hbar{top:calc(env(safe-area-inset-top) + 74px)}html.sa #chal{top:calc(env(safe-area-inset-top) + 146px)}html.sa #tuto{top:calc(env(safe-area-inset-top) + 126px)}</style>
+.hud .snd{flex:none;width:40px;padding:0}.eqic{width:42px;height:42px;flex:none;border-radius:13px;background:#fff;box-shadow:inset 0 0 0 2.5px var(--rc);display:grid;place-items:center}.eqic svg{width:30px;height:30px;display:block}.gs-row .tag{font-size:10.5px;padding:2px 7px;vertical-align:2px;margin-left:3px}.eqsum{display:flex;justify-content:space-around;gap:6px;background:var(--paper);border:2px solid var(--line);border-radius:14px;padding:8px 10px;margin-bottom:8px;font-size:13px}.eqsum span{display:flex;align-items:center;gap:5px;white-space:nowrap}.eqsum i{width:8px;height:8px;border-radius:50%}.eqsum b{font-variant-numeric:tabular-nums}html.sa #coins.hbar{top:calc(env(safe-area-inset-top) + 42px)}html.sa #chal{top:calc(env(safe-area-inset-top) + 114px)}html.sa #tuto{top:calc(env(safe-area-inset-top) + 94px)}</style>
 </head>
 <body>
 <script>if(navigator.standalone===true)document.documentElement.classList.add("sa")</script>
@@ -510,7 +510,7 @@ let BGF={s:1,ox:0,oy:0};
 const I2S=(x,y)=>[BGF.ox+x*BGF.s,BGF.oy+y*BGF.s];
 function inWaterS(X,Y){const x=(X-BGF.ox)/BGF.s,y=(Y-BGF.oy)/BGF.s,gx=Math.floor(x/32),gy=Math.floor(y/32);if(gx<0||gy<0||gx>=32||gy>=48)return false;return BGI.mask[gy*32+gx]==='1'}
 const CAM_ZOOM=1;
-const TOPPAD=()=>document.documentElement.classList.contains('sa')?64:0;
+const TOPPAD=()=>document.documentElement.classList.contains('sa')?32:0;
 function lay(){const s=Math.max(W/BGI.w,(H-66)/BGI.h)*CAM_ZOOM;BGF={s,ox:clamp(W/2-BGI.camX*s,W-BGI.w*s,0),oy:clamp(H*.56-BGI.seat[1]*s,H-BGI.h*s,0)+TOPPAD()};const k=s*2*BGI.scale,[sx,sy]=I2S(...BGI.seat),dock={x:W*.73,y:H*.465,w:86,d:150,h:13};return{k,cx:W*.5,dock,house:{x:W*.6,y:H*.22,w:110,d:70,h:50,rh:42},sx,sy,hand:{x:sx-20*k,y:sy-20*k}}}
 function resize(){const r=cv.getBoundingClientRect();DPR=Math.min(2,window.devicePixelRatio||1);W=r.width;H=r.height;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);ctx.setTransform(DPR,0,0,DPR,0,0);Z=lay()}
 const ps=()=>1;
@@ -1055,7 +1055,7 @@ function showCreel(){
  <div class="row"><button class="btn alt" style="flex:1" data-act="close">Fermer</button><button class="btn" style="flex:1" data-act="tomarius">Chez Marius</button></div>`,null,false);
 }
 function drawBG(){
- if(bgImg.complete&&bgImg.naturalWidth){ctx.drawImage(bgImg,BGF.ox,BGF.oy,BGI.w*BGF.s,BGI.h*BGF.s);if(BGF.oy>0){const sh=Math.min(BGI.h,BGF.oy/BGF.s+2);ctx.save();ctx.translate(0,BGF.oy);ctx.scale(1,-1);ctx.drawImage(bgImg,0,0,BGI.w,sh,BGF.ox,-1,BGI.w*BGF.s,sh*BGF.s);ctx.restore()}}else{ctx.fillStyle='#84c45f';ctx.fillRect(0,0,W,H)}
+ if(bgImg.complete&&bgImg.naturalWidth){ctx.drawImage(bgImg,BGF.ox,BGF.oy,BGI.w*BGF.s,BGI.h*BGF.s);if(BGF.oy>0){const sh=Math.min(BGI.h,BGF.oy/BGF.s+2);ctx.drawImage(bgImg,0,0,BGI.w,sh,BGF.ox,BGF.oy-sh*BGF.s+1,BGI.w*BGF.s,sh*BGF.s)}}else{ctx.fillStyle='#84c45f';ctx.fillRect(0,0,W,H)}
  if(LA>0){ctx.globalAlpha=LA;ctx.fillStyle=LC;ctx.fillRect(0,0,W,H);ctx.globalAlpha=1}
  if(RAIN){ctx.globalAlpha=.22;ctx.fillStyle='#6c7682';ctx.fillRect(0,0,W,H);ctx.globalAlpha=1}else if(S.weather==='nuages'){ctx.globalAlpha=.08;ctx.fillStyle='#8a929c';ctx.fillRect(0,0,W,H);ctx.globalAlpha=1}
  const k=Z.k;

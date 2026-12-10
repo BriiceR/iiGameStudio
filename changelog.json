@@ -1,4 +1,5 @@
 [
+  {"app": "ponton", "v": 12, "date": "2026-12-10T20:10", "notes": ["iPhone : bandeau un peu moins descendu, et les arbres du haut de l'écran ne sont plus à l'envers."]},
   {"app": "ponton", "v": 11, "date": "2026-12-10T20:00", "notes": ["iPhone : le bandeau du haut et le décor descendent un peu pour sortir de la zone floutée par iOS."]},
   {"app": "ponton", "v": 10, "date": "2026-12-09T11:40", "notes": ["Les succès du matériel épique et légendaire demandent deux fois plus : 20 épiques, 100 prises de nuit, 2 légendaires, 1 000 poissons, Esprit du lac à 100 six fois, Marius niveau 20…", "Le matériel a été remis à niveau pour tout le monde : les objets obtenus hors de l'ordre ou avec les anciens seuils reviendront dès que leurs succès seront remplis."]},
   {"app": "ponton", "v": 9, "date": "2026-12-08T21:55", "notes": ["Matériel : dans chaque emplacement, il faut maintenant l'objet de la rareté juste en dessous pour débloquer le suivant. Les objets déjà obtenus sont conservés.", "Les poissons pêchés la nuit avant la mise à jour sont estimés et comptés pour le moulinet d'argent lunaire.", "Libellés plus clairs : zone de prise et zone verte plus rapide."]},
