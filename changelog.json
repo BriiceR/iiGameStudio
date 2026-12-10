@@ -1,4 +1,5 @@
 [
+  {"app": "ponton", "v": 14, "date": "2026-12-10T20:55", "notes": ["Le bandeau du haut devient une fine pastille : météo, jour, heure et taux de capture. Touche-la pour déplier tes stats et tes jauges.", "La scène retrouve toute sa place : plus de décor décalé sur iPhone."]},
   {"app": "ponton", "v": 13, "date": "2026-12-10T20:35", "notes": ["Nouveau décor étendu vers le haut : la forêt continue au-dessus de l'écran, plus de répétition du fond sur les grands téléphones."]},
   {"app": "ponton", "v": 12, "date": "2026-12-10T20:10", "notes": ["iPhone : bandeau un peu moins descendu, et les arbres du haut de l'écran ne sont plus à l'envers."]},
   {"app": "ponton", "v": 11, "date": "2026-12-10T20:00", "notes": ["iPhone : le bandeau du haut et le décor descendent un peu pour sortir de la zone floutée par iOS."]},
