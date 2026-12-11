@@ -1,4 +1,5 @@
 [
+  {"app": "ponton", "v": 16, "date": "2026-12-11T09:55", "notes": ["Les jauges du lac, de Marius et du chat sont visibles sous la pastille du haut.", "Le volet des stats se replie plus en douceur.", "iPhone : la pastille remonte légèrement."]},
   {"app": "ponton", "v": 15, "date": "2026-12-10T21:00", "notes": ["iPhone : la pastille du haut descend un peu pour sortir de la zone floutée par iOS."]},
   {"app": "ponton", "v": 14, "date": "2026-12-10T20:55", "notes": ["Le bandeau du haut devient une fine pastille : météo, jour, heure et taux de capture. Touche-la pour déplier tes stats et tes jauges.", "La scène retrouve toute sa place : plus de décor décalé sur iPhone."]},
   {"app": "ponton", "v": 13, "date": "2026-12-10T20:35", "notes": ["Nouveau décor étendu vers le haut : la forêt continue au-dessus de l'écran, plus de répétition du fond sur les grands téléphones."]},
