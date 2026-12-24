@@ -1,0 +1,2160 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#07060b">
+<meta name="description" content="Combine tes cartes, lance les dés et forge la Pierre philosophale.">
+<link rel="manifest" href="/alchimiste/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/alchimiste/icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="/alchimiste/icons/icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Alchimiste">
+<title>Alchimiste, dés et cartes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jersey+10&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:manipulation;overscroll-behavior:none}
+body{font-family:'Jersey 10',sans-serif;color:#e2e2e8;-webkit-tap-highlight-color:transparent;user-select:none}
+img{display:block;-webkit-user-drag:none}
+button{font:inherit;color:inherit;border:0;padding:0;background:none;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid #ffd77a;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.card.hint{outline:3px solid #ffe08a;outline-offset:2px}}
+</style>
+</head>
+<body>
+<style>
+#fit{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#stage{width:390px;height:844px;flex:none;transform-origin:center;position:relative;padding:10px 10px 78px;display:flex;flex-direction:column;gap:8px;background:#06070a;overflow:hidden}
+.hero{position:relative;width:370px;height:160px;flex:none;overflow:hidden}
+.hero>img{width:370px;height:160px;object-fit:cover;object-position:50% 30%}
+.frame{position:absolute;inset:0;border:12px solid transparent;border-image:url(/alchimiste/assets/cadre-pierre.webp) 12 stretch;pointer-events:none}
+.glow{position:absolute;mix-blend-mode:screen;pointer-events:none}
+.flick{animation:flick 2.4s steps(6) infinite}
+.pulse{animation:pulse 2s steps(5) infinite alternate}
+@keyframes flick{0%{opacity:.75}30%{opacity:1}55%{opacity:.82}80%{opacity:.95}100%{opacity:.78}}
+@keyframes pulse{from{opacity:.45}to{opacity:1}}
+.boss{position:absolute;top:16px;left:16px;right:16px;text-align:center;font-size:22px;line-height:1;color:#ff8a7a;text-shadow:0 2px 0 #000,0 0 6px #000}
+.banner{position:absolute;left:16px;right:16px;bottom:14px;text-align:center;font-size:30px;line-height:1;color:#fff0c0;text-shadow:0 3px 0 #000,0 0 10px #000,0 0 4px #000}
+.banner small{display:block;font-size:20px;color:#c8c4d8;margin-top:2px}
+.cats{position:absolute;left:12px;top:12px;bottom:12px;display:flex;flex-direction:column;flex-wrap:wrap;align-content:flex-start;gap:2px 4px}
+.cat{position:relative;width:38px;height:38px}
+.cat img{width:38px;height:38px}
+.cat span{position:absolute;right:-4px;bottom:-3px;font-size:17px;line-height:1;text-shadow:0 2px 0 #000,0 0 3px #000,0 0 2px #000}
+.cat.act{filter:drop-shadow(0 0 6px rgba(255,215,120,.95))}
+.cat.act img{animation:catp 1s steps(3) infinite alternate}
+@keyframes catp{from{transform:scale(1)}to{transform:scale(1.1)}}
+.cat.fire{animation:fire .6s ease-out}
+@keyframes fire{0%{transform:scale(1)}40%{transform:scale(1.5);filter:drop-shadow(0 0 14px #ffd77a) brightness(1.5)}100%{transform:scale(1)}}
+.slot{background:url(/alchimiste/assets/p-slot.webp) center/100% 100% no-repeat;opacity:.35}
+.bubble{position:absolute;z-index:3;left:50%;transform:translateX(-50%);width:290px;text-align:center;top:40px;padding:9px 12px;background:rgba(10,10,16,.92);border:2px solid #ffd77a;font-size:22px;line-height:1.05;color:#fff0c0;display:none}
+.bubble.on{display:block}
+.bubble small{display:block;font-size:17px;color:#8a8c9a;margin-top:4px}
+.toast{position:absolute;z-index:4;left:50%;top:330px;transform:translate(-50%,-50%);padding:12px 18px;background:rgba(6,7,10,.95);border:2px solid #ffd77a;box-shadow:0 6px 24px rgba(0,0,0,.7);font-size:24px;line-height:1.05;text-align:center;color:#fff0c0;width:max-content;max-width:300px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+.stats{display:flex;gap:6px}
+.st{flex:1;display:flex;flex-direction:column;gap:2px}
+.st>b{font-weight:400;font-size:20px;line-height:1;text-align:center;text-shadow:0 2px 0 #000}
+.pn{height:58px;display:flex;align-items:center;justify-content:center;padding-top:5px;background:center/100% 100% no-repeat}
+.pn span{font-size:42px;line-height:1;color:#e2e2e8;text-shadow:0 3px 0 #000}
+.pn small{font-size:24px;color:#8a8c9a;margin-left:2px;text-shadow:0 2px 0 #000}
+.op{position:relative;z-index:1;width:6px;margin:0 -8px;align-self:flex-end;padding-bottom:20px;text-align:center;font-size:24px;line-height:1;color:#9a9caa;text-shadow:0 2px 0 #000}
+.pp{background-image:url(/alchimiste/assets/p-pierre.webp)}.pv{background-image:url(/alchimiste/assets/p-vdg.webp)}.pc{background-image:url(/alchimiste/assets/p-cire.webp)}.po{background-image:url(/alchimiste/assets/p-or.webp)}
+.lbl{display:flex;justify-content:space-between;font-size:20px;line-height:1;color:#8a8c9a;padding:0 4px;text-shadow:0 2px 0 #000}
+.lbl em{font-style:normal;color:#fff0c0}
+.hand{display:flex;justify-content:center;gap:8px;height:124px;align-items:flex-end}
+.card{position:relative;width:var(--cw,82px);aspect-ratio:505/709;transition:transform .12s;flex:none}
+.card>img{width:100%;height:100%}
+.card>b{position:absolute;left:4%;right:4%;bottom:9%;height:13%;display:flex;align-items:center;justify-content:center;font-weight:400;font-size:19px;line-height:1;text-shadow:0 2px 0 #000;white-space:nowrap;overflow:hidden}
+.card.sel{transform:translateY(-8px);filter:drop-shadow(0 0 9px var(--g,rgba(255,240,200,.9)))}
+.card.draw{animation:draw .3s ease-out}
+@keyframes draw{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
+.art{position:absolute;left:12%;right:12%;top:11%;bottom:28%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.art i{display:flex;gap:2px}.art i img{width:20px;height:20px}
+.art u{text-decoration:none;font-size:15px;line-height:1;color:rgba(255,255,255,.7);text-shadow:0 1px 0 #000}
+.dice{display:flex;justify-content:center;gap:10px;height:74px;align-items:flex-end}
+.die{position:relative;width:66px;height:69px;transition:transform .12s}
+.die.sel{transform:translateY(-8px);filter:drop-shadow(0 0 8px rgba(255,240,200,.9))}
+.die.sel::after{content:"↻";position:absolute;top:-6px;right:-6px;width:22px;height:22px;background:#ffd77a;color:#1a1208;font-size:20px;line-height:22px;text-align:center}
+.die.roll{animation:roll .35s steps(5)}
+@keyframes roll{0%{transform:rotate(0)}25%{transform:rotate(-14deg) translateY(-6px)}50%{transform:rotate(10deg)}75%{transform:rotate(-6deg) translateY(-3px)}100%{transform:rotate(0)}}
+.face{position:absolute;inset:0;background:url(/alchimiste/assets/de-os.webp) center/100% 100% no-repeat}
+.k-or .face{filter:sepia(1) saturate(3.5) hue-rotate(5deg) brightness(1.15)}
+.k-maudit .face{filter:sepia(1) saturate(5) hue-rotate(-50deg) brightness(.55)}
+.k-jumeau .face{filter:sepia(1) saturate(2.5) hue-rotate(170deg) brightness(.9)}
+.k-leste .face{filter:grayscale(1) brightness(.7)}
+.tag{position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);font-size:15px;line-height:1;padding:2px 4px;background:#0c0c12;border:1px solid currentColor;white-space:nowrap}
+.k-or{filter:drop-shadow(0 0 7px rgba(255,200,60,.85))}.k-or .tag{color:#ffd76a}
+.k-maudit{filter:drop-shadow(0 0 7px rgba(255,60,40,.85))}.k-maudit .tag{color:#ff8a7a}
+.k-jumeau{filter:drop-shadow(0 0 7px rgba(80,170,255,.85))}.k-jumeau .tag{color:#8cc4ff}
+.k-leste{filter:drop-shadow(0 0 6px rgba(200,200,220,.6))}.k-leste .tag{color:#c8c8d8}
+#ovReveal{background:radial-gradient(circle at 50% 42%,#3c280a,#06070a 60%);gap:14px;z-index:8}
+.rays{position:absolute;left:50%;top:42%;width:700px;height:700px;margin:-350px 0 0 -350px;background:repeating-conic-gradient(rgba(255,215,120,.16) 0 8deg,transparent 8deg 22deg);border-radius:50%;animation:spin 14s linear infinite;pointer-events:none;-webkit-mask:radial-gradient(circle,#000 20%,transparent 65%);mask:radial-gradient(circle,#000 20%,transparent 65%)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.rv-k{position:relative;font-size:26px;color:#ffd77a;text-shadow:0 2px 0 #000;letter-spacing:1px}
+.flip{position:relative;width:170px;aspect-ratio:505/709;perspective:900px}
+.flip>div{position:absolute;inset:0;transform-style:preserve-3d;animation:flip .7s .25s ease-out both}
+.flip .fa,.flip .fb{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.flip .fb{background:url(/alchimiste/assets/dos-carte.webp) center/100% 100% no-repeat;transform:rotateY(180deg)}
+.flip .card{--cw:170px;pointer-events:none}.flip .card>b{font-size:30px}.flip .art i img{width:36px;height:36px}.flip .art u{font-size:20px}
+@keyframes flip{from{transform:rotateY(180deg) scale(.6)}60%{transform:rotateY(-12deg) scale(1.08)}to{transform:rotateY(0) scale(1)}}
+.rv-n{position:relative;font-size:40px;line-height:1;color:#fff0c0;text-shadow:0 3px 0 #000;text-align:center}
+.rv-d{position:relative;font-size:22px;line-height:1.1;color:#c8c4d8;text-align:center;max-width:320px}
+.rv-die{position:relative;width:120px;height:125px;animation:dspin .8s .2s ease-out both}
+.rv-die .face{inset:0}.rv-die .pips{left:24px;right:24px;top:24px;bottom:32px}.rv-die .pips i.p::after{width:18px;height:18px}
+@keyframes dspin{from{transform:rotate(-540deg) scale(.2)}to{transform:none}}
+.spark{position:absolute;width:6px;height:6px;background:#ffe9a0;pointer-events:none;animation:sp 1.1s ease-out forwards}
+@keyframes sp{from{transform:translate(0,0);opacity:1}to{transform:translate(var(--dx),var(--dy));opacity:0}}
+.stamp{position:absolute;left:0;right:0;top:38%;text-align:center;font-size:54px;line-height:1;color:#ffd77a;text-shadow:0 4px 0 #000,0 0 18px rgba(255,180,60,.8);pointer-events:none;opacity:0}
+.stamp.on{animation:stamp 1.2s ease-out}
+@keyframes stamp{0%{opacity:0;transform:scale(2.4) rotate(-8deg)}20%{opacity:1;transform:scale(1) rotate(-4deg)}75%{opacity:1}100%{opacity:0;transform:scale(1) rotate(-4deg)}}
+.pips{position:absolute;left:13px;right:13px;top:13px;bottom:18px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,1fr)}
+.pips i{display:flex;align-items:center;justify-content:center}
+.pips i.p::after{content:"";width:10px;height:10px;border-radius:2px;background:#2a170c;box-shadow:inset 2px 2px 0 rgba(0,0,0,.6),0 1px 0 rgba(255,240,210,.7)}
+.k-maudit .pips i.p::after{background:#ffcfbf}
+.num{position:absolute;left:0;right:0;top:8px;bottom:14px;display:flex;align-items:center;justify-content:center;font-size:40px;color:#ffd0c0;text-shadow:0 2px 0 #000}
+.acts{display:flex;gap:6px;align-items:center;flex:1;min-height:88px}
+.side{position:relative;width:72px;height:88px;display:flex;align-items:center;justify-content:center}
+.side img{width:66px;height:68px}
+.side span{position:absolute;right:2px;bottom:4px;font-size:28px;line-height:1;color:#fff0c0;text-shadow:0 2px 0 #000,0 0 4px #000}
+.side:disabled{opacity:.4}
+#bGrim{flex-direction:column;gap:2px}#bGrim #nGrim{position:static;font-size:17px;color:#e2c890}
+.fuse{flex:1;height:88px;background:url(/alchimiste/assets/p-vert.webp) center/100% 100% no-repeat;display:flex;align-items:center;justify-content:center;gap:12px;color:#eaffd8;text-shadow:0 3px 0 #0a1a06,0 0 8px rgba(0,0,0,.6)}
+.fuse b{font-weight:400;font-size:36px;line-height:1}.fuse span{font-size:44px;line-height:1;color:#fff}
+.fuse:disabled{filter:grayscale(.8) brightness(.7)}
+.fuse:active,.side:active{transform:translateY(2px)}
+.ov{position:absolute;inset:0;background:#06070a;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;z-index:5}
+.ov.on{display:flex}
+.ov h2{margin:0;font-weight:400;font-size:42px;line-height:1.05;color:#ffd77a;text-align:center;text-shadow:0 3px 0 #000}
+.ov p{margin:0;font-size:23px;line-height:1.1;color:#b8b4c8;text-align:center;max-width:340px}
+.ov p b{font-weight:400;color:#fff0c0}
+.rw{width:350px;min-height:104px;background:url(/alchimiste/assets/p-pierre.webp) center/100% 100% no-repeat;display:flex;align-items:center;gap:12px;padding:20px 28px 16px;text-align:left}
+.rw img{width:56px;height:56px;flex:none;object-fit:contain}
+.rw b{display:block;font-weight:400;font-size:26px;line-height:1;color:#fff0c0}
+.rw small{display:block;font-size:18px;line-height:1.05;color:#b8b4c8;margin-top:3px}
+.rw em{display:block;font-style:normal;font-size:18px;line-height:1;color:#ffd77a;margin-top:4px}
+.rw>span{flex:1;min-width:0}
+.rw:active{transform:translateY(2px)}
+.rw:disabled{opacity:.4}
+.big{width:260px;height:80px;background:url(/alchimiste/assets/p-vert.webp) center/100% 100% no-repeat;font-size:32px;color:#eaffd8;text-shadow:0 3px 0 #0a1a06}
+.ghost{width:260px;height:64px;background:url(/alchimiste/assets/p-pierre.webp) center/100% 100% no-repeat;font-size:26px;color:#e2e2e8;text-shadow:0 2px 0 #000}
+.close{font-size:26px;color:#b8b4c8;padding:10px 20px}
+.grim{width:350px;max-height:560px;overflow-y:auto;display:flex;flex-direction:column;gap:6px}
+.grim h3{margin:6px 0 0;font-weight:400;font-size:22px;color:#8a8c9a}
+.gg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.rec{background:rgba(255,255,255,.04);border:2px solid #22242e;padding:6px 8px}
+.rec b{display:block;font-weight:400;font-size:21px;line-height:1;color:#fff0c0}
+.rec small{display:block;font-size:16px;color:#8a8c9a;line-height:1.1;margin-top:3px}
+.rec.no b{color:#4a4c58}
+.rec.card-ok{border-color:#5a4a2a}
+.title{font-size:56px!important;line-height:.95!important}
+.ccol{width:356px;max-height:600px;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;gap:6px}
+.ccol h3{margin:8px 0 0;font-weight:400;font-size:22px;color:#8a8c9a}
+.cg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.cc{display:flex;flex-direction:column;align-items:center;gap:3px}
+.cc .card{pointer-events:none}
+#ovCards{background:#06070a}
+.cc small{font-size:15px;line-height:1.05;color:#8a8c9a;text-align:center}
+.cc.lock .card{filter:brightness(.18) grayscale(1)}
+.cc.lock .card>b{color:#6a6c78!important}
+.cc .q{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:34px;color:#4a4c58}
+.cnt{position:absolute;right:-4px;top:-4px;min-width:22px;padding:2px 4px;background:#ffd77a;color:#1a1208;font-size:16px;line-height:1;text-align:center}
+.dk-c{display:flex;align-items:center;justify-content:center;gap:1px;margin-top:2px}
+.dk-c button{width:24px;height:28px;font-size:22px;line-height:1;color:#e2e2e8;background:#16171e;border:2px solid #3a3c4a}
+.dk-c button:disabled{opacity:.3}
+.dk-c span{min-width:26px;text-align:center;font-size:18px;color:#fff0c0}
+.cc.off .card{filter:brightness(.5) saturate(.6)}
+#ovDeck{justify-content:flex-start;padding-top:22px;gap:8px}
+#ovDeck .ccol{max-height:520px;flex:1}
+.dk-n{font-size:30px!important;color:#fff0c0!important}.dk-n.full{color:#ffd77a!important}.dk-n.bad{color:#ff8a7a!important}
+.dk-b{display:flex;gap:8px}.dk-b .ghost{width:170px;height:58px;font-size:23px}
+.sw-l{width:356px;max-height:470px;overflow-y:auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.sw-l .cc{cursor:pointer}.sw-l .cc .card{pointer-events:none}
+.card.hint{animation:hintK 1s ease-in-out infinite}
+@keyframes hintK{0%,100%{transform:translateY(0);filter:drop-shadow(0 0 0 rgba(255,230,150,0))}50%{transform:translateY(-8px);filter:drop-shadow(0 0 10px rgba(255,230,150,.95))}}
+.sc-pop{animation:scPop .3s ease-out}
+@keyframes scPop{50%{transform:translateY(-12px) scale(1.12)}}
+.fl{position:absolute;left:50%;top:-8px;font-size:26px;line-height:1;text-shadow:0 2px 0 #000,0 0 8px #000;pointer-events:none;white-space:nowrap;z-index:4;animation:flK .9s ease-out forwards}
+@keyframes flK{from{opacity:0;transform:translate(-50%,8px)}20%{opacity:1}to{opacity:0;transform:translate(-50%,-30px)}}
+.bump{animation:bumpK .28s ease-out}
+@keyframes bumpK{50%{transform:scale(1.35)}}
+.pn span{display:inline-block}
+#stage{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.tip{position:absolute;inset:0;background:rgba(3,3,6,.72);display:none;align-items:center;justify-content:center;z-index:11;padding:20px}
+.tip.on{display:flex}
+#tipBox{width:330px;background:#13141b;border:3px solid #4a3c5e;box-shadow:0 0 0 3px #000,0 0 28px rgba(170,130,255,.28);padding:18px 20px 16px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px}
+#tipBox h3{margin:0;font-weight:400;font-size:34px;line-height:1;color:#ffd77a;text-shadow:0 3px 0 #000}
+#tipBox .k{font-size:18px;color:#8a8c9a;line-height:1}
+#tipBox p{margin:0;font-size:21px;line-height:1.15;color:#d8d4e4}
+#tipBox p b{font-weight:400;color:#fff0c0}
+#tipBox .tpl{width:100%;display:flex;flex-direction:column;gap:2px;margin-top:2px}
+#tipBox .tpl span{display:flex;justify-content:space-between;font-size:19px;line-height:1.1;color:#a8a4b8;padding:2px 8px}
+#tipBox .tpl span.on{background:rgba(240,138,122,.16);color:#fff0c0}
+#tipBox .tpl span i{font-style:normal;color:#f08a7a}
+#tipBox small{font-size:16px;color:#6a6c78}
+#dice.off{opacity:.28;pointer-events:none;filter:grayscale(1)}
+.gd{position:absolute;inset:0;z-index:4;pointer-events:none;display:none}
+.gd.on{display:block}
+.gd-p{position:absolute;width:60px;height:60px;animation:gdBob .8s ease-in-out infinite;filter:drop-shadow(0 3px 0 rgba(0,0,0,.6));transition:left .25s,top .25s}
+@keyframes gdBob{50%{transform:translateY(-9px)}}
+.gd-b{position:absolute;width:250px;padding:9px 12px;background:rgba(10,10,16,.96);border:2px solid #ffd77a;box-shadow:0 0 0 2px #000;font-size:22px;line-height:1.05;color:#fff0c0;text-align:center;transition:left .25s,top .25s}
+.gd-b b{font-weight:400}
+.back{position:absolute;left:10px;top:10px;width:50px;height:50px;font-size:34px;line-height:1;color:#e2e2e8;background:#16171e;border:2px solid #3a3c4a;box-shadow:0 0 0 2px #000;z-index:3;display:flex;align-items:center;justify-content:center}
+#tabs{position:absolute;left:0;right:0;bottom:0;height:70px;display:flex;z-index:6;background:linear-gradient(#0d0e14,#06070a);border-top:2px solid #2a2c38;box-shadow:0 -8px 18px rgba(0,0,0,.7)}
+.tab{flex:1;min-width:0;white-space:nowrap;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;padding-bottom:7px;font-size:15px;line-height:1;color:#7a7c88;position:relative}
+.tab img,.tab .gem{width:34px;height:34px;object-fit:contain;opacity:.55;transition:transform .15s,opacity .15s}
+.tab.on{color:#ffd77a}.tab.on img,.tab.on .gem{opacity:1;transform:translateY(-4px)}
+.tab.on::before{content:'';position:absolute;top:-2px;left:14px;right:14px;height:3px;background:#ffd77a}
+.tab .gem{display:flex;align-items:center;justify-content:center}
+.tab .gem i{width:24px;height:24px;transform:rotate(45deg);border:3px solid #c89a3a;background:radial-gradient(circle at 35% 35%,#ff7a6a,#a01828 50%,#3a0610);box-shadow:0 0 0 2px #000}
+.tab-play{flex:1.25}
+.tab-play .pl{width:62px;height:62px;margin-top:-26px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#3a5a2a,#15240e);border:3px solid #c89a3a;box-shadow:0 0 0 3px #000,0 0 18px rgba(255,200,90,.35);display:flex;align-items:center;justify-content:center}
+.tab-play .pl img{width:40px;height:40px;opacity:1}
+.tab-play.on .pl{box-shadow:0 0 0 3px #000,0 0 26px rgba(255,210,110,.75)}
+.tab-play.on::before{display:none}
+.bdg{position:absolute;top:8px;left:calc(50% + 6px);min-width:22px;height:22px;padding:0 5px;background:#d8382e;color:#fff;font-size:16px;line-height:1;border:2px solid #000;display:none;align-items:center;justify-content:center}
+.bdg.on{display:flex}
+.ov:not(.modal){padding-bottom:86px}
+.ov.modal{z-index:8}
+.hub #ovCards>.back,.hub #ovShop>.back{display:none}
+#ovCards .ccol{max-height:540px}
+#ovDeck:not(.modal) .ccol{max-height:480px}
+#ovGrim .ft{max-height:600px}#ovGrim.modal .ft{max-height:560px}
+.fc.lit img{filter:drop-shadow(0 0 7px var(--col))}
+.fc.new img{animation:fcNew 1.1s ease-in-out 4}
+@keyframes fcNew{50%{transform:scale(1.12);filter:drop-shadow(0 0 14px #ffe08a)}}
+.ft-pr.rd{color:#ff8a7a}
+.ft-st{font-size:13px;line-height:1;color:#6a6c78;background:#06070a;padding:2px 5px}
+.hub #bDkGo,.hub #bDkBack{display:none}
+.ov.tree:not(.modal){overflow-y:auto;padding-bottom:70px;scrollbar-width:none}.ov.tree::-webkit-scrollbar{display:none}
+#bGear{position:absolute;z-index:6;right:12px;top:12px;width:50px;height:50px;font-size:30px;color:#8a8c9a;border:2px solid #2a2c38;background:#0c0d12;display:none;align-items:center;justify-content:center}
+.hub #bGear{display:flex}
+.sheet{position:absolute;inset:0;z-index:7;background:rgba(3,3,6,.72);display:none;align-items:flex-end}
+.sheet.on{display:flex}
+.sh-box{width:100%;background:#101118;border-top:3px solid #4a3c5e;box-shadow:0 -10px 30px rgba(0,0,0,.7);padding:16px 14px 26px;display:flex;flex-direction:column;align-items:center;gap:12px;animation:shUp .22s ease-out}
+@keyframes shUp{from{transform:translateY(100%)}}
+.sh-box h3{margin:0;font-weight:400;font-size:26px;color:#ffd77a}
+.sh-row{display:flex;gap:8px;width:100%}
+.sh-t{flex:1;height:108px;background:#16171e;border:2px solid #3a3c4a;box-shadow:0 0 0 2px #000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-size:20px;line-height:1;color:#e2e2e8}
+.sh-t img{width:46px;height:46px;object-fit:contain}
+.sh-t .gem{width:46px;height:46px;display:flex;align-items:center;justify-content:center}
+.sh-t .gem i{width:28px;height:28px;transform:rotate(45deg);border:3px solid #c89a3a;background:radial-gradient(circle at 35% 35%,#ff7a6a,#a01828 50%,#3a0610);box-shadow:0 0 0 2px #000}
+.hb{width:44px;height:44px;display:flex;flex-direction:column;justify-content:center;gap:6px;padding:0 6px}
+.hb i{display:block;height:5px;background:#e2c890;box-shadow:0 2px 0 #000}
+.gt-tabs{display:flex;gap:4px;width:350px;flex:none}
+.gt-tabs button{flex:1;height:46px;font-size:19px;line-height:1;color:#8a8c9a;background:#101118;border:2px solid #2a2c38;box-shadow:0 0 0 2px #000}
+.gt-tabs button.on{color:#fff0c0;border-color:var(--c);background:#1a1520}
+.gtree{width:350px;max-height:520px;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;gap:0;padding-bottom:6px}
+.gp{display:flex;align-items:center;gap:10px;padding:4px 2px 10px}
+.gp img{width:54px;height:54px;border-radius:50%;object-fit:cover;object-position:50% 30%;border:3px solid var(--c);box-shadow:0 0 0 2px #000;flex:none}
+.gp b{display:block;font-weight:400;font-size:26px;line-height:1;color:var(--c)}
+.gp small{display:block;font-size:17px;line-height:1.1;color:#8a8c9a;margin-top:3px}
+.gn{position:relative;margin-left:26px;padding:5px 0 5px 22px;border-left:3px solid #2a2c38}
+.gn.lit{border-left-color:var(--c)}
+.gn::before{content:'';position:absolute;left:-11px;top:50%;width:14px;height:14px;margin-top:-8px;transform:rotate(45deg);background:#0e0f14;border:2px solid #3a3c4a;box-shadow:0 0 0 2px #000}
+.gn.ok::before{background:var(--c);border-color:#fff0c0;box-shadow:0 0 0 2px #000,0 0 8px var(--c)}
+.gn.top{border-left-color:transparent;background:linear-gradient(#0000 50%,#0000 50%)}
+.gbox{display:flex;align-items:center;gap:8px;background:#101118;border:2px solid #2a2c38;padding:6px 8px;min-height:60px;text-align:left}
+.gbox.ok{border-color:var(--c,#7fd6c2)}
+.gbox .th{width:34px;height:48px;flex:none;object-fit:contain}
+.gbox b{display:block;font-weight:400;font-size:22px;line-height:1;color:#fff0c0}
+.gbox.no b{color:#5a5c68}
+.gbox small{display:block;font-size:16px;line-height:1.1;color:#8a8c9a;margin-top:3px}
+.gk{display:flex;align-items:center;gap:3px;margin-top:4px;font-size:15px;color:#8a8c9a}
+.gk img{width:15px;height:21px}
+.ge{margin-left:auto;font-size:19px;line-height:1;color:#7fd6c2;text-align:right;flex:none}
+.ge small{color:#5a5c68;font-size:14px}
+.gsec{font-size:20px;color:#8a8c9a;margin:10px 2px 4px}
+.glist{display:flex;flex-direction:column;gap:6px}
+.ft{width:362px;max-height:560px;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;padding-bottom:10px}.ft::-webkit-scrollbar{display:none}
+.ft-top{display:flex;flex-direction:column;align-items:center;margin-top:16px}
+.ft-gem{width:52px;height:52px;transform:rotate(45deg);background:#120a0c;border:3px solid #c89a3a;box-shadow:0 0 0 2px #000,0 0 24px rgba(220,60,60,.5);display:flex;align-items:center;justify-content:center}
+.ft-gem i{width:28px;height:28px;background:radial-gradient(circle at 35% 35%,#ff7a6a,#a01828 45%,#3a0610)}
+.ft-top b{margin-top:14px;font-weight:400;font-size:22px;line-height:1;color:#ffd77a}
+.ft-top small{font-size:15px;color:#8a8c9a}
+.ft-bridge{position:relative;height:24px;margin:4px calc(100%/8) 0}
+.ft-bridge::before{content:"";position:absolute;left:50%;top:0;height:10px;border-left:2px solid #c89a3a}
+.ft-bridge::after{content:"";position:absolute;left:0;right:0;top:10px;height:14px;border:2px solid #c89a3a;border-bottom:0}
+.ft-tree{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.ft-br{display:flex;flex-direction:column;align-items:center;gap:10px;padding:10px 2px 12px;border:2px solid color-mix(in srgb,var(--col) 40%,transparent);background:color-mix(in srgb,var(--col) 6%,#0b0c10)}
+.ft-br h3{margin:0;font-weight:400;font-size:18px;line-height:1;color:var(--col)}
+.ft-pr{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:16px;line-height:1;color:#8a8c9a}
+.ft-pr img{width:50px;height:50px;border-radius:50%;object-fit:cover;object-position:50% 30%;border:3px solid #2a2c38;opacity:.45}
+.ft-pr.ok{color:var(--col)}.ft-pr.ok img{border-color:var(--col);opacity:1;box-shadow:0 0 14px color-mix(in srgb,var(--col) 60%,transparent)}
+.ft-up{font-size:18px;line-height:.6;color:var(--col);margin:-6px 0}
+.ft-tier{font-size:13px;color:#6a6c78;line-height:1}
+.fc{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;width:100%}
+.fc img{width:52px;height:74px;object-fit:contain}
+.fc b{font-weight:400;font-size:16px;line-height:1;color:#fff0c0}
+.fc small{font-size:12px;line-height:1.05;color:#8a8c9a}
+.fc em{font-style:normal;font-size:13px;line-height:1;color:#7fd6c2}
+.fc.no img{opacity:.45;filter:grayscale(.4)}
+.fc.no b{color:#5a5c68}
+.fc.sl img{opacity:.2}.fc.sl b{color:#7a4a4a}
+.fk{display:flex;align-items:center;justify-content:center;gap:2px;font-size:13px;line-height:1;color:#8a8c9a}
+.fk i{width:9px;height:13px;background:url(/alchimiste/assets/dos-carte.webp) center/100% 100%;display:inline-block}
+.ft-roots{margin-top:6px;padding:10px 6px;border:2px solid #2a2c38;background:#0b0c10}
+.ft-roots p{margin:0 0 8px;text-align:center;font-size:15px;color:#8a8c9a}
+.ft-roots div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.ft-h{margin:20px 2px 6px;font-size:22px;line-height:1;color:#ffd77a}
+.ft-eqs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.ft-eq{display:flex;align-items:center;justify-content:center;gap:4px;padding:8px 4px;border:2px solid #22242e;background:#0b0c10}
+.ft-eq.ok{border-color:#2e4a44}
+.ft-eq .in{display:flex;align-items:center;gap:1px}
+.ft-eq .in img{width:24px;height:34px;object-fit:contain}
+.ft-eq .op{font-size:16px;color:#8a8c9a}
+.ft-eq .fc{width:auto;min-width:64px}
+.ft-eq .fc img{width:38px;height:54px}
+.df-l{display:flex;gap:10px;justify-content:center}
+.df-c{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;background:#101118;border:2px solid #3a3c4a;box-shadow:0 0 0 2px #000;width:112px}
+.df-c small{font-size:15px;line-height:1;color:#8a8c9a}
+.df-c small:first-of-type{color:#ffd77a}
+.df-c:active{transform:translateY(2px)}
+.df-c.pk{background:none;border:0;box-shadow:none;perspective:600px;height:150px}
+.pk-in{position:relative;width:96px;height:140px;transform-style:preserve-3d;transition:transform .5s;display:block}
+.pk.on .pk-in{transform:rotateY(180deg)}
+.pk-b,.pk-f{position:absolute;inset:0;backface-visibility:hidden;display:flex;align-items:center;justify-content:center}
+.pk-b img{width:96px;height:137px}
+.pk-f{transform:rotateY(180deg)}
+#ovGrim{justify-content:flex-start;padding-top:14px;gap:6px}
+#ovGrim h2{margin:0}#ovGrim p{margin:0}
+.gview{position:relative;width:370px;flex:1;min-height:0;overflow:hidden;border:2px solid #22242e;background:radial-gradient(circle at 50% 30%,#14101c,#07080b 70%);touch-action:none;cursor:grab}
+#ovGrim .ft{flex:1;min-height:0;max-height:none}
+#gWorld{position:absolute;left:0;top:0;transform-origin:0 0}
+#gLinks{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+.tl2{fill:none;stroke-width:3;opacity:.55}
+.tl2.unk{stroke:#3a3c4a!important;stroke-dasharray:3 6;opacity:.7}
+.tl2.dim{opacity:.06}.tl2.hot{opacity:1;stroke-width:4.5}
+.trow{position:absolute;font-size:17px;color:#4a4c58;white-space:nowrap}
+.tq{position:absolute;width:86px;margin-left:-43px;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;background:none;border:0;padding:0;color:inherit;transition:opacity .2s}
+.tq img{width:64px;height:91px;object-fit:contain;filter:drop-shadow(0 4px 0 rgba(0,0,0,.6))}
+.tq b{font-weight:400;font-size:19px;line-height:1;color:#fff0c0;text-shadow:0 2px 0 #000}
+.tq small{font-size:14px;line-height:1;color:#8a8c9a}
+.tq.root img{width:72px;height:102px}
+.tq.pr img{width:70px;height:70px;border-radius:50%;object-fit:cover;object-position:50% 30%;border:3px solid #2a2c38;opacity:.5}
+.tq.pr.got img{border-color:var(--c);opacity:1;box-shadow:0 0 0 2px #000,0 0 16px var(--c)}
+.tq.pr.rd small{color:#ff8a7a}
+.tq.lit img{filter:drop-shadow(0 0 8px var(--c)) drop-shadow(0 4px 0 #000)}
+.tq.new img{animation:fcNew 1.1s ease-in-out 4}
+.tq.no img{opacity:.5}.tq.no b{color:#5a5c68}
+.tq.sl img{opacity:.18}.tq.sl b{color:#7a4a4a}
+.tq.dim{opacity:.16}
+.tq .fk{justify-content:center}
+.tgem{position:absolute;margin-left:-50px;width:100px;display:flex;flex-direction:column;align-items:center;gap:14px;background:none;border:0;padding:0;color:inherit}
+.tgem i{display:block;width:60px;height:60px;transform:rotate(45deg);border:4px solid #c89a3a;background:radial-gradient(circle at 35% 35%,#ff7a6a,#a01828 45%,#3a0610);box-shadow:0 0 0 3px #000,0 0 30px rgba(220,60,60,.55);margin-top:12px}
+.tgem b{font-weight:400;font-size:21px;color:#ffd77a;white-space:nowrap;text-shadow:0 2px 0 #000}
+.ginfo{position:absolute;left:8px;right:8px;bottom:56px;background:rgba(12,13,18,.96);border:2px solid #4a3c5e;box-shadow:0 0 0 2px #000;padding:8px 10px;text-align:center;font-size:18px;line-height:1.15;display:none;z-index:2}
+.ginfo.on{display:block}.ginfo b{font-weight:400;color:#fff0c0;font-size:22px}.ginfo .ess{color:#7fd6c2}
+.gzoom{position:absolute;right:8px;bottom:8px;display:flex;gap:6px;z-index:2}
+.gzoom button{height:40px;min-width:40px;padding:0 8px;font-size:20px;color:#e2e2e8;background:#16171e;border:2px solid #3a3c4a;box-shadow:0 0 0 2px #000}
+.lvl{display:flex;justify-content:space-between;align-items:center;font-size:22px;line-height:1;color:#c8c4d8;padding:0 4px;text-shadow:0 2px 0 #000;margin-bottom:-4px}
+.gold{display:flex;align-items:center;gap:5px;color:#ffd77a}.gold b{font-weight:400;font-size:24px}
+.or{display:inline-block;width:15px;height:15px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff2b0,#ffc83a 45%,#a8690e);box-shadow:0 0 0 2px #000;flex:none}
+.bar{position:relative;height:36px;flex:none;background:#0c0d12;border:2px solid #3a3c4a;box-shadow:0 0 0 2px #000,inset 0 3px 8px #000;overflow:hidden}
+.bar i{position:absolute;left:0;top:0;bottom:0;width:0;transition:width .3s}
+#barF{background:linear-gradient(#ffe08a,#d8932a 60%,#8a5410);box-shadow:0 0 12px rgba(255,190,70,.5)}
+#barG{background:repeating-linear-gradient(115deg,rgba(255,224,138,.42) 0 8px,rgba(255,224,138,.2) 8px 16px)}
+.bar.win{border-color:#b8ff9a}.bar.win #barG{background:repeating-linear-gradient(115deg,rgba(160,255,120,.5) 0 8px,rgba(160,255,120,.24) 8px 16px)}
+.bar span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:6px;text-shadow:0 2px 0 #000,0 0 5px #000,0 0 3px #000}
+.bar b{font-weight:400;font-size:28px;line-height:1;color:#fff}.bar small{font-size:20px;color:#e2d8c0}
+.goal .gb{display:block;height:9px;background:#22242e;margin-top:5px;width:100%;min-width:42px}.goal .gb u{display:block;height:100%;width:0;margin:0;padding:0;border:0;background:none;box-shadow:none}
+.hand{height:108px}
+.cat img.cz,.es-pi img.cz{border-radius:50%;object-fit:cover;object-position:50% 32%;border:2px solid #ffd77a;background:#000;transform:scale(.92)}
+.cat.act img.cz{animation:none}
+.cat.mute{filter:grayscale(1) brightness(.4)}
+.card.mate{filter:drop-shadow(0 0 7px #7fffa0)}.card.mate::after{content:'';position:absolute;left:50%;top:-7px;width:10px;height:10px;margin-left:-5px;background:#7fffa0;transform:rotate(45deg);box-shadow:0 0 0 2px #000}
+.card.hot{filter:drop-shadow(0 0 8px #ff8a2a)}.card.hot.sel{filter:drop-shadow(0 0 13px #ffb040)}
+.card .ht{position:absolute;left:50%;top:-6px;transform:translateX(-50%);background:#ff7a1a;color:#1a0a00;font-size:13px;line-height:1;padding:2px 5px;text-decoration:none;box-shadow:0 0 0 2px #000}
+.card.brew:not(.hot){filter:drop-shadow(0 0 4px rgba(127,214,194,.7))}
+.card.forge{animation:forge .5s ease-out}
+@keyframes forge{from{transform:scale(1.7) translateY(-34px);filter:brightness(3) drop-shadow(0 0 22px #ffb040);opacity:0}60%{opacity:1}to{transform:none;filter:drop-shadow(0 0 8px #ff8a2a)}}
+.chn{color:#ff9a4a}
+.shake{animation:shk .3s linear}
+@keyframes shk{20%{translate:calc(var(--sk)*-1) var(--sk)}40%{translate:var(--sk) calc(var(--sk)*-1)}60%{translate:calc(var(--sk)*-.7) 0}80%{translate:calc(var(--sk)*.5) 0}}
+.fuse.win{animation:fwin .8s ease-in-out infinite alternate}
+@keyframes fwin{from{filter:brightness(1.05) drop-shadow(0 0 3px #b8ff6a)}to{filter:brightness(1.35) drop-shadow(0 0 13px #d8ff7a)}}
+.side.rdy{filter:drop-shadow(0 0 9px #ffd77a)}
+.dfs{position:relative;width:60px;height:62px;display:block}.dfs img{position:absolute;width:36px;height:52px;top:5px}.dfs img:first-child{left:5px;transform:rotate(-12deg)}.dfs img:last-child{left:20px;transform:rotate(9deg)}
+.k-vif .face{filter:sepia(1) saturate(3) hue-rotate(65deg)}.k-vif{filter:drop-shadow(0 0 7px rgba(130,255,120,.75))}.k-vif .tag{color:#9cff8a}
+.die[data-gel]{filter:drop-shadow(0 0 8px #8ad8ff)}.die[data-gel] .face{filter:sepia(1) saturate(3) hue-rotate(160deg) brightness(1.1)}
+.boss{font-size:19px}
+.how{display:flex;gap:8px;width:350px}.how span{flex:1;background:#101118;border:2px solid #2a2c38;padding:10px 6px;font-size:18px;line-height:1.05;text-align:center;color:#c8c4d8}.how b{display:block;font-weight:400;font-size:28px;line-height:1;color:#ffd77a;margin-bottom:4px}
+.sw-r{display:flex;gap:8px}.sw-r .ghost{width:172px}
+#ovReward{justify-content:flex-start;gap:7px;padding:12px 14px;background:radial-gradient(circle at 50% 0,#1c1426,#06070a 55%)}
+.es-h{display:flex;align-items:center;justify-content:space-between;width:100%}#ovReward h2{font-size:33px;text-align:left}
+.es-g{display:flex;align-items:center;gap:7px;font-size:32px;line-height:1;color:#ffd77a;text-shadow:0 2px 0 #000}.es-g .or{width:21px;height:21px}
+#ovReward .es-s{font-size:18px;max-width:none;width:100%;text-align:left;color:#a8a4b8}.es-s b{color:#ffd77a!important}
+.es-t{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:38px;padding:0 10px;font-size:17px;line-height:1;background:#0e0f14;border:2px solid #2a2c38}.es-t em{font-style:normal;color:#ffd77a}
+.es-l{width:100%;font-size:19px;line-height:1;color:#8a8c9a;margin-top:3px}
+.es-c,.es-i,.es-o,.es-b,.es-t,.es-l{flex:none}.es-c{display:flex;gap:10px;justify-content:center;width:100%;min-height:20px}
+.es-k{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:7px 2px 6px;background:#101118;border:2px solid #3a3c4a}.es-k small{font-size:16px;line-height:1;color:#7fd6c2}
+.es-k.off{opacity:.3}.es-k.got{border-color:#b8ff9a;box-shadow:0 0 12px rgba(160,255,120,.4)}
+.es-i{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;width:100%}
+.es-p{position:relative;display:flex;gap:7px;align-items:flex-start;min-height:106px;padding:9px 7px 26px;background:#16141c;border:2px solid #4a3c5e;box-shadow:0 0 0 2px #000;text-align:left}
+.es-p.poor{border-color:#2a2c38}.es-p.poor .es-pr{color:#ff8a7a}.es-p.poor .es-pi{opacity:.55}.es-p.sold{opacity:.35}
+.es-p:active,.es-k:active,.es-r:active{transform:translateY(2px)}
+.es-pi{width:42px;height:42px;flex:none;display:flex;align-items:center;justify-content:center}.es-pi img{width:42px;height:42px;object-fit:contain}
+.es-pt{flex:1}.es-pt b{display:block;font-weight:400;font-size:20px;line-height:.95;color:#fff0c0}.es-pt small{display:block;font-size:16px;line-height:1;color:#b8b4c8;margin-top:4px}
+.es-pr{position:absolute;right:8px;bottom:6px;display:flex;align-items:center;gap:5px;font-size:22px;line-height:1;color:#ffd77a}
+.dkp{position:relative;width:40px;height:42px;display:block}.trt{font-size:28px;line-height:1;color:#f08a7a;text-shadow:0 2px 0 #000}
+.es-o{display:flex;gap:10px;width:100%}.es-o .cat{width:46px;height:46px}.es-o .cat img{width:46px;height:46px}
+#ovReward .es-n{font-size:19px;max-width:none;width:100%;color:#b8b4c8;margin-top:auto}
+.es-b{display:flex;gap:8px;width:100%;align-items:center}.es-b .big{flex:1;height:74px}
+.es-r{width:104px;height:66px;background:#16171e;border:2px solid #3a3c4a;box-shadow:0 0 0 2px #000;font-size:20px;line-height:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}.es-r span{display:flex;gap:5px;align-items:center}.es-r span+span{color:#ffd77a}.es-r.poor{opacity:.45}
+#ovShop .rw{min-height:78px!important;padding:12px 26px 10px}#ovShop{gap:8px}
+.shelf{position:absolute;right:14px;bottom:13px;display:flex;gap:4px;z-index:2}
+.sf{position:relative;width:42px;height:59px;border:2px dashed #6a5c86;background:rgba(8,8,14,.62)}
+.sf.full{border:0;background:none}.sf img{width:42px;height:59px}.sf b{position:absolute;left:2px;right:2px;bottom:5px;font-weight:400;font-size:10px;line-height:1;text-align:center;color:#fff0c0;text-shadow:0 1px 0 #000;white-space:nowrap;overflow:hidden}
+.shelf.rdy .sf{border-color:#ffd77a;box-shadow:0 0 10px rgba(255,215,122,.6)}
+.es-2{display:flex;justify-content:space-between}.es-o{align-items:center;gap:6px!important}.es-o .cat,.es-o .cat img{width:36px!important;height:36px!important}
+.es-sf{display:flex;gap:5px;margin-left:auto}.es-sf .sf{width:41px;height:58px;font-size:30px;line-height:1;color:#ffd77a;border-color:#ffd77a}.es-sf .sf img{width:41px;height:58px}
+#ovOrder{justify-content:flex-start;gap:9px;padding:16px 14px;z-index:9}#ovOrder h2{font-size:32px}
+#orList{width:362px;flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 6px;align-content:start}
+.es-pr2{display:flex;align-items:center;gap:4px;font-size:20px;line-height:1;color:#ffd77a}.lockp .card{filter:brightness(.45)}.lockp .es-pr2{color:#ff8a7a}
+.bar.done span{right:142px}.bend{position:absolute;right:0;top:0;bottom:0;width:142px;z-index:2;font-size:21px;line-height:1;color:#0c1a06;background:linear-gradient(#d8ff9a,#8ad04a);display:flex;align-items:center;justify-content:center;gap:5px;animation:fwin .8s ease-in-out infinite alternate}
+.es-tip{color:#ffd77a;animation:flick 1.6s steps(4) infinite}
+.hero{height:186px}.hero>img{height:186px}
+.es-2 span{white-space:nowrap}
+.es-m{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:7px;width:100%;scrollbar-width:none}.es-m::-webkit-scrollbar{display:none}
+#ovReward .es-n{margin-top:0;flex:none}.es-h,.es-s,.es-t{flex:none}.es-p{min-height:90px}.es-k .card{--cw:64px!important}
+.boss{left:60px;top:14px}.toast{top:108px}.lbl em{font-size:23px}.lbl{align-items:center;height:22px}
+#ovDice{gap:16px;padding:16px 14px;z-index:9}#ovDice h2{font-size:36px}#dcS{font-size:22px;line-height:1.15;min-height:52px;text-align:center}
+#dcRow{display:flex;justify-content:center;align-items:flex-start;gap:4px;width:362px;min-height:104px}
+.dc-d{display:flex;flex-direction:column;align-items:center;gap:6px;width:66px;padding:12px 2px 8px;border:2px solid transparent}button.dc-d{background:#101118;border-color:#2a2c38}.dc-d.on{border-color:#ffd77a;background:#241c10}
+.dc-d small{font-size:17px;line-height:1;color:#b8b4c8}.dc-d.on small{color:#ffd77a}
+.dc-g{flex:1;max-width:46px;min-width:22px;height:88px;border:2px dashed #ffd77a;color:#ffd77a;font-size:26px;background:none;padding:0}
+#dcRow:has(.dc-g) .dc-d{width:46px;padding:12px 0 8px}#dcRow:has(.dc-g) .dc-d small{font-size:14px}
+.es-t2{background:none;color:#c8c4d8;font-size:20px;padding:12px;text-decoration:underline}
+#dcOk:disabled{filter:grayscale(1) brightness(.55)}
+.ov.tree{padding:0;display:none}.ov.tree.on{display:block}
+#treeBox{position:relative;width:390px;height:844px;overflow:hidden;background:#06070a}
+.tn{position:absolute;transform:rotate(45deg)}
+.tl{position:absolute;text-align:center;line-height:1;text-shadow:0 2px 0 #000,0 0 4px #000}
+.tnew{animation:tnew 1s steps(4) 3}
+@keyframes tnew{0%{transform:rotate(45deg) scale(1)}50%{transform:rotate(45deg) scale(1.35)}100%{transform:rotate(45deg) scale(1)}}
+.goals{display:flex;gap:6px;height:50px;flex:none}
+.goal{flex:1;min-width:0;display:flex;align-items:center;gap:4px;padding:3px 4px;background:#0e0f14;border:2px solid #2a2c38;text-align:left}
+.goal img{width:28px;height:28px;border-radius:50%;object-fit:cover;object-position:50% 30%;border:2px solid #2a2c38;flex:none}
+.goal b{display:block;font-weight:400;font-size:16px;line-height:1;color:#c8c4d8;white-space:nowrap}
+.goal i{display:flex;gap:2px;margin-top:5px}.goal i u{width:9px;height:9px;background:#2e3040;box-shadow:inset 0 0 0 1px #45485a;text-decoration:none}
+.goal small{display:block;font-size:15px;line-height:1;margin-top:4px;white-space:nowrap}
+.goal.rdy{border-color:#ff6a5a;animation:rdy 1.2s steps(3) infinite alternate}
+@keyframes rdy{from{box-shadow:0 0 0 rgba(255,90,70,0)}to{box-shadow:0 0 12px rgba(255,90,70,.8)}}
+.goal.ok{border-color:#c89a3a;background:#1a140a}
+.gauges{display:none}
+.gauge{display:flex;align-items:center;gap:4px}
+.gauge img{width:22px;height:22px;border-radius:50%;object-fit:cover;object-position:50% 30%;border:2px solid #2a2c38}
+.gauge i{display:flex;gap:2px}.gauge i b{width:9px;height:6px;background:#22242e}
+.shards{font-size:26px;color:#c8c4ff}
+.raz{font-size:20px;color:#8a8c9a;padding:10px 16px;border:2px solid #2a2c38;background:rgba(255,255,255,.03)}
+.raz.warn{color:#ff8a7a;border-color:#ff6a5a}
+/* ===== V4 : une seule grille, une seule échelle de texte, une seule famille de cadres =====
+   texte : 60 titre · 38 écran · 30 bouton · 24 sous-titre · 20 courant · 17 légende (jamais moins de 16, sauf le nom gravé sur une petite carte) */
+:root{--ink:#f2ead8;--dim:#aba5bb;--gold:#ffd77a;--teal:#86dccb;--coral:#ff9484;--green:#b8f07a;--bg:#07060b;--pad:12px}
+body,#fit{background:#07060b url(/alchimiste/assets/ui-wall.webp) 0 0/128px 96px;image-rendering:pixelated}
+body{color:var(--ink)}
+img{image-rendering:auto}
+#stage{height:var(--H,760px);padding:0 0 62px;gap:0;background:#07060b;color:var(--ink)}
+#stage>*{flex:none}
+.goals,.es-p,.es-k,.es-t,.rw,#tipBox,.sh-box,.how span,.ft-eq,.pnl,.gd-b,.toast,.bubble,.ginfo,.gt-tabs button,.es-r,.back,#bGear,.gzoom button,.raz,.dk-c button{image-rendering:pixelated;border:8px solid transparent;border-image:url(/alchimiste/assets/ui-p.webp) 8 fill/16px;box-shadow:none;background:none}
+.ic{display:inline-block;width:1em;height:1em;background:center/100% 100% no-repeat;image-rendering:pixelated;flex:none}
+.ic-gear{background-image:url(/alchimiste/assets/ui-gear.webp)}.ic-back{background-image:url(/alchimiste/assets/ui-back.webp)}.ic-redo{background-image:url(/alchimiste/assets/ui-redo.webp)}.ic-shard{background-image:url(/alchimiste/assets/ui-shard.webp)}.ic-lock{background-image:url(/alchimiste/assets/ui-lock.webp)}
+.or,.es-g .or{width:20px;height:20px;border-radius:0;box-shadow:none;background:url(/alchimiste/assets/ui-coin.webp) center/100% 100% no-repeat;image-rendering:pixelated}
+
+/* ---- scène du mage ---- */
+#stage>.hero{flex:1 1 0;width:390px;height:auto;min-height:150px;container-type:size;background:#050409}
+.scene{position:absolute;left:0;top:min(0px,calc((100cqh - 50px)*.55 - 100px));width:390px;height:337px}
+.scene>img{width:390px;height:337px}
+.hero::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(rgba(5,4,9,.82),rgba(5,4,9,0) 46px),linear-gradient(transparent 62%,rgba(7,6,11,.5) 80%,#07060b)}
+.hero .frame{display:none}
+.hud{position:absolute;left:var(--pad);right:var(--pad);top:9px;z-index:3;display:flex;justify-content:space-between;align-items:center;margin:0;padding:0;font-size:26px;line-height:1;color:var(--ink);text-shadow:0 2px 0 #000,0 0 6px #000}
+.gold{gap:6px;color:var(--gold)}.gold .or{width:24px;height:24px}.gold b{font-size:28px}
+.rack{position:absolute;left:8px;right:8px;bottom:2px;height:66px;z-index:3;display:flex;align-items:center;justify-content:space-between;padding:0 10px;image-rendering:pixelated;border:0;background:none;isolation:isolate}
+.rack::before{content:"";position:absolute;inset:0;z-index:-1;border:8px solid transparent;border-image:url(/alchimiste/assets/ui-shelf.webp) 4 fill/8px;opacity:.96}
+.rack.none{display:none}
+.rack .cats{position:static;flex-direction:row;flex-wrap:nowrap;gap:3px;align-items:center}
+.rack .cat{width:38px;height:44px;display:flex;justify-content:center;align-items:flex-start}.rack .cat img{width:36px;height:36px}
+.cat span{right:0;left:0;bottom:-3px;text-align:center;font-size:17px;text-shadow:0 2px 0 #000,1px 0 0 #000,-1px 0 0 #000}
+.slot{background:none;opacity:1}.slot::after{content:"";position:absolute;left:5px;right:5px;top:6px;height:26px;background:rgba(0,0,0,.38);box-shadow:inset 0 2px 0 rgba(0,0,0,.6),0 1px 0 rgba(255,220,170,.09)}
+.rack .shelf{position:static;gap:4px}
+.sf{width:40px;height:56px;border:0;background:rgba(0,0,0,.38);box-shadow:inset 0 2px 0 rgba(0,0,0,.6),0 1px 0 rgba(255,220,170,.09)}.sf.full{box-shadow:none}.sf img{width:40px;height:56px}
+.sf b{font-size:12px;bottom:4px;left:0;right:0;overflow:visible}
+.shelf.rdy .sf{border:0;box-shadow:inset 0 0 0 2px var(--gold),0 0 10px rgba(255,215,122,.5)}
+.boss{left:20px;right:20px;top:40px;font-size:20px;line-height:1.05;color:#ffb0a2;z-index:2;text-shadow:0 2px 0 #000,0 0 6px #000,0 0 6px #000}
+.banner{bottom:72px;font-size:28px;z-index:2}.rack.none~.banner{bottom:12px}
+.banner small{font-size:20px;color:var(--ink)}
+.stamp{font-size:46px;top:30%;z-index:4}
+.bubble{z-index:5;top:38px;font-size:21px;padding:4px 8px}
+.toast{top:104px;padding:4px 10px;font-size:24px;line-height:1.1;border-image-source:url(/alchimiste/assets/ui-g.webp);color:var(--ink);z-index:12}
+
+/* ---- plateau ---- */
+.goals{display:flex;gap:0;height:46px;width:374px;margin:4px auto 0;border-image-source:url(/alchimiste/assets/ui-q.webp);padding:0}
+.goal{border:0!important;background:none;padding:0 5px;gap:5px;height:30px;box-shadow:none!important;border-radius:0}
+.goal+.goal{box-shadow:-1px 0 0 #2c2939!important}
+.goal img{width:26px;height:26px;border-width:2px}
+.goal b{font-size:17px;color:var(--ink)}.goal small{font-size:16px;margin-top:1px}
+.goal .gb{height:7px;margin-top:4px;min-width:0;background:#000;box-shadow:inset 0 0 0 1px #3a3649}
+.goal.rdy{animation:none}.goal.rdy small{animation:flick 1.2s steps(4) infinite}
+.bar{width:366px;height:34px;margin:5px auto 0;border:0;background:#0b0a10;box-shadow:0 0 0 2px #000,0 0 0 4px #4a4460,inset 0 3px 6px #000}
+.bar.win{box-shadow:0 0 0 2px #000,0 0 0 4px #7fc04a,0 0 12px rgba(150,240,90,.45)}
+.bar b{font-size:28px}.bar small{font-size:21px;color:var(--ink)}
+.bar.done span{right:134px}.bend{width:134px;font-size:20px;gap:4px}
+#stage>.stats{width:366px;margin:7px auto 0}
+.stats .st{gap:0;flex:1}.st>b{font-size:18px}
+.stats .op{width:16px;margin:0;font-size:26px;color:var(--ink);padding-bottom:15px}
+.pn{height:54px;padding-top:4px}.pn span{font-size:38px;color:#fff}
+.lbl{display:block;text-align:center;height:24px;margin-top:5px;padding:0;font-size:22px;line-height:24px}
+.lbl>span{display:none}.lbl em{font-size:23px;color:var(--ink)}.lbl em:empty::before{content:attr(data-e);color:var(--dim);font-size:20px}
+.lbl em.nul{color:var(--dim);font-size:20px}
+#stage>.hand{height:102px;align-items:center;width:390px}
+.card.sel{transform:translateY(-6px)}
+.card>b{overflow:visible}
+.card .ht{font-size:15px;top:-8px;padding:2px 6px}
+#stage>.dice{height:68px;align-items:center}
+.die{width:62px;height:65px}.die.sel{transform:translateY(-4px)}
+.die.sel::after{content:"";width:26px;height:26px;top:-7px;right:-7px;background:#ffd77a url(/alchimiste/assets/ui-redo.webp) center/22px 22px no-repeat;image-rendering:pixelated;box-shadow:0 0 0 2px #000}
+.pips{left:12px;right:12px;top:12px;bottom:17px}
+.tag{font-size:16px;bottom:-6px;padding:1px 5px;background:#07060b}
+#stage>.acts{flex:none;min-height:0;height:88px;width:374px;margin:4px auto 0;gap:2px;align-items:center}
+.side{width:78px;height:84px;flex:none;flex-direction:column;justify-content:flex-start;gap:0;font-size:17px;line-height:1;color:var(--ink)}
+.side>img{width:60px;height:62px}.dfs{height:62px}
+.side span{position:absolute;right:4px;top:38px;bottom:auto;min-width:24px;height:24px;padding:0 4px;display:flex;align-items:center;justify-content:center;font-size:22px;color:#1a1208;background:var(--gold);text-shadow:none;box-shadow:0 0 0 2px #000}
+.side u{text-decoration:none;margin-top:3px;text-shadow:0 2px 0 #000}
+.side:disabled{opacity:1}.side:disabled>*{opacity:.38}
+.fuse{height:84px;flex-direction:column;gap:1px;padding-bottom:3px}.fuse b{font-size:33px}.fuse span{font-size:18px;color:inherit;opacity:.92}
+.fuse:disabled{filter:grayscale(.85) brightness(.6)}
+.guide .gd-b,.gd-b{padding:3px 6px;font-size:21px;line-height:1.08;border-image-source:url(/alchimiste/assets/ui-g.webp);color:var(--ink);width:256px}
+
+/* ---- navigation ---- */
+#tabs{height:62px;background:#0c0a11;border-top:0;box-shadow:0 -2px 0 #000,0 -4px 0 #3a3649,0 -6px 0 #000}
+.tab{font-size:16px;color:var(--dim);gap:2px;padding-bottom:6px}
+.tab img,.tab .gem{width:30px;height:32px;opacity:.6}
+.tab.on::before{top:0;left:18px;right:18px;height:3px;background:var(--gold)}
+.tab.on img,.tab.on .gem{transform:none}
+.tab .gem i{width:20px;height:20px;border-width:2px}
+.tab-play .pl{width:54px;height:54px;margin-top:-22px;border-radius:0;clip-path:none;border:8px solid transparent;border-image:url(/alchimiste/assets/ui-g.webp) 8 fill/16px;background:none;box-shadow:none;image-rendering:pixelated}
+.tab-play.on .pl{box-shadow:none;filter:drop-shadow(0 0 8px rgba(255,210,110,.6))}
+.tab-play .pl img{width:38px;height:39px}
+.bdg{top:2px;min-width:20px;height:20px;font-size:17px;padding:0 4px;border:0;box-shadow:0 0 0 2px #000;background:#c8322a}
+
+/* ---- écrans ---- */
+.ov{background:#07060b;padding:14px var(--pad);gap:10px}
+.ov::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 50% 0,rgba(120,90,190,.20),transparent 55%),radial-gradient(ellipse at 50% 100%,#07060b,transparent 60%),url(/alchimiste/assets/ui-wall.webp) 0 0/128px 96px;image-rendering:pixelated}
+.ov{isolation:isolate}
+.ov:not(.modal){padding-bottom:74px}
+.ov h2{font-size:38px;line-height:1}
+.ov p{font-size:20px;line-height:1.15;color:var(--dim)}.ov p b{color:var(--ink)}
+.big{width:270px;height:82px;font-size:32px;flex:none;padding-bottom:4px}
+.ghost{width:220px;height:62px;font-size:24px;flex:none}
+.big:active,.ghost:active,.card:active,.side:active{transform:translateY(2px)}
+.big:disabled{filter:grayscale(1) brightness(.55)}
+.back,#bGear{width:48px;height:48px;top:9px;border-width:4px;border-image-width:12px;font-size:28px;display:flex;align-items:center;justify-content:center}
+.back{left:9px}#bGear{right:9px;display:none}.hub #bGear{display:flex}
+#ovShop,#ovDeck,#ovCards,#ovGrim{justify-content:flex-start;padding-top:14px;gap:8px}
+#ovShop h2,#ovDeck h2,#ovCards h2,#ovGrim h2{height:38px}
+.shards{display:flex;align-items:center;justify-content:center;gap:6px;color:#bfeeff!important;font-size:24px!important}
+.shards:empty{display:none}
+
+/* accueil */
+#ovStart{padding:0 var(--pad) 74px;justify-content:flex-end;gap:12px}
+.art{position:absolute;left:0;right:0;top:0;height:337px;z-index:-1;overflow:hidden}
+.art img{width:390px;height:337px}.art::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 55%,rgba(7,6,11,.75) 82%,#07060b)}
+.logo{margin:0;font-weight:400;text-align:center;line-height:.86;font-size:66px;color:#ffd77a;background:linear-gradient(#fff3c4 12%,#ffd36a 48%,#c8842a 92%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 4px 0 #2a1406) drop-shadow(0 0 2px #000) drop-shadow(0 0 16px rgba(255,150,40,.35))}
+.logo small{display:block;font-size:34px;line-height:1}
+.how{width:366px;gap:6px}.how span{font-size:18px;line-height:1.08;padding:2px 0;color:var(--ink);border-image-source:url(/alchimiste/assets/ui-q.webp)}.how b{font-size:28px}
+.chips{display:flex;gap:6px;width:366px}.chips:empty{display:none}
+.chips span{flex:1;border:8px solid transparent;border-image:url(/alchimiste/assets/ui-q.webp) 8 fill/16px;image-rendering:pixelated;text-align:center;font-size:17px;line-height:1.05;color:var(--dim)}.chips b{display:flex;align-items:center;justify-content:center;gap:4px;font-weight:400;font-size:27px;line-height:1;color:var(--ink)}
+#ovStart .big{width:290px;height:92px;font-size:40px;margin-bottom:8px}
+
+/* chat noir */
+#shopList{width:366px;flex:1;min-height:0;overflow-y:auto;scrollbar-width:none;gap:4px!important;padding-bottom:6px}
+.rw{width:366px;min-height:0!important;padding:3px 4px;gap:10px;flex:none}
+.rw img{width:46px!important;height:52px!important}
+.rw b{font-size:23px;color:var(--ink)}.rw small{font-size:18px;line-height:1.08;color:var(--dim);margin-top:2px}
+.rw em{margin:0;font-size:22px;display:flex;align-items:center;gap:4px;color:#bfeeff;flex:none}
+.rw .ic{font-size:22px}.rw:disabled{opacity:1}.rw:disabled>*{opacity:.5}.rw.own{border-image-source:url(/alchimiste/assets/ui-v.webp)}.rw.own>*{opacity:.9}.rw.own em{color:var(--green)}
+
+/* paquet, collection */
+.ccol,#ovCards .ccol,#ovDeck .ccol,#ovDeck:not(.modal) .ccol{width:366px;max-height:none;flex:1;min-height:0;scrollbar-width:none;gap:8px;padding:4px 0 10px;-webkit-mask:linear-gradient(transparent,#000 8px calc(100% - 16px),transparent);mask:linear-gradient(transparent,#000 8px calc(100% - 16px),transparent)}
+.ccol h3{font-size:21px;line-height:1;color:var(--gold);margin:6px 0 0;display:flex;align-items:center;gap:10px}.ccol h3::after{content:"";flex:1;height:2px;background:#2c2939}
+.cg{gap:10px 6px}.cc .card{--cw:82px!important}
+.cc.lock .card{filter:none;opacity:.5}.cc .q{font-size:38px;color:#6d6488}.cc.lock .card>b{display:none}
+.cnt{right:-3px;top:-3px;font-size:18px;padding:2px 5px;box-shadow:0 0 0 2px #000}
+.dk-n{font-size:26px!important;line-height:1!important}
+#dkRule{font-size:18px!important}
+.dk-c{gap:0;margin-top:1px}.dk-c button{width:30px;height:32px;font-size:24px;border-width:4px;border-image-width:10px;display:flex;align-items:center;justify-content:center;color:var(--ink)}
+.dk-c span{min-width:24px;font-size:20px;color:var(--ink)}
+.cc.off .card{filter:brightness(.55) saturate(.5)}
+.dk-b .ghost{width:200px;height:56px}
+
+/* arbre */
+#ovGrim p{line-height:1}
+.gt-tabs{width:366px;gap:6px}.gt-tabs button{height:44px;font-size:21px;border-image-source:url(/alchimiste/assets/ui-q.webp);color:var(--dim)}.gt-tabs button.on{background:none;border-image-source:url(/alchimiste/assets/ui-g.webp);color:var(--ink)}
+.gview{width:390px;border:0;border-top:2px solid #2c2939;border-bottom:2px solid #2c2939;margin-bottom:-12px;background:radial-gradient(ellipse at 50% 20%,rgba(70,44,110,.5),rgba(8,7,12,.88) 75%)}
+#ovGrim.modal .gview{margin-bottom:0}
+.trow{display:none}
+.tq{width:96px;margin-left:-48px}
+.tq b{font-size:25px}.tq small{font-size:21px;color:var(--dim)}.tq .fk i{width:15px;height:21px}.tq .fk{gap:4px;font-size:0}
+.tq.sl b{display:none}.tq.no b{color:var(--dim)}.tq.no img{opacity:.72}.tq.sl img{opacity:.22}
+.tgem b{font-size:28px}
+.tl2{stroke-width:4;opacity:.75}.tl2.unk{stroke:#4a4460!important;stroke-dasharray:4 8;opacity:.5}
+.ginfo{left:var(--pad);right:var(--pad);bottom:60px;font-size:20px;color:var(--ink);padding:0 4px;background:none;border-image-source:url(/alchimiste/assets/ui-g.webp)}.ginfo b{font-size:25px;color:var(--gold)}
+.gzoom button{height:46px;min-width:48px;font-size:24px;border-width:6px;border-image-width:14px;padding:0 6px}
+.ft,#ovGrim .ft{width:366px;-webkit-mask:linear-gradient(transparent,#000 8px calc(100% - 16px),transparent);mask:linear-gradient(transparent,#000 8px calc(100% - 16px),transparent)}
+.ft-h{font-size:21px;margin:14px 0 6px;display:flex;align-items:center;gap:10px}.ft-h::after{content:"";flex:1;height:2px;background:#2c2939}
+.ft-eq{padding:1px;border-image-source:url(/alchimiste/assets/ui-q.webp)}.ft-eq.ok{border-image-source:url(/alchimiste/assets/ui-p.webp)}
+.fc b{font-size:18px}.fc em{font-size:17px}.ft-eq .fk{display:none}.ft-eq .fc.no b{color:#6d6488;font-size:22px}.ft-eq .op{font-size:20px}
+
+/* échoppe */
+#ovReward{padding:12px var(--pad) 10px;gap:7px;background:#07060b}
+#ovReward h2{font-size:34px}.es-g{font-size:32px}.es-g .or{width:28px;height:28px}
+#ovReward .es-s{font-size:19px;line-height:1.1;color:var(--dim)}
+.es-t{border-image-source:url(/alchimiste/assets/ui-q.webp);min-height:40px;height:40px;padding:0 2px;font-size:18px}
+.es-l{font-size:20px;color:var(--gold);margin:2px 0 0}.es-2>span:last-child{color:var(--gold)}
+.es-m{gap:7px}.es-c{gap:6px}
+.es-k{padding:2px 0 0;gap:5px}.es-k small{font-size:18px;color:var(--teal)}.es-k .card{--cw:70px!important}
+.es-k.got{border-image-source:url(/alchimiste/assets/ui-v.webp);box-shadow:none}.es-k.off{opacity:.32}
+.es-i{gap:6px}
+.es-p{min-height:98px;padding:1px 0 22px;gap:7px;align-items:flex-start}.es-pi{width:40px;height:42px}
+.es-pt b{font-size:21px;line-height:1;color:var(--ink)}.es-pt small{font-size:17px;line-height:1.04;color:var(--dim);margin-top:3px}
+.es-pr{right:0;bottom:-2px;font-size:24px}.es-p.poor{border-image-source:url(/alchimiste/assets/ui-q.webp)}.es-p.sold{opacity:.4}
+.es-o{min-height:60px;padding:0}.es-o .cat{width:36px!important;height:44px!important}.es-o .cat .cz,.es-o .cat img{width:36px!important;height:36px!important}
+.es-o .slot::after{left:3px;right:3px;top:4px;height:28px;background:rgba(0,0,0,.5);box-shadow:inset 0 0 0 2px #2c2939}
+.es-sf .sf{width:42px;height:59px;font-size:32px;box-shadow:inset 0 0 0 2px #c89a3a;background:rgba(200,154,58,.1)}.es-sf .sf.full{box-shadow:none}.es-sf .sf img{width:42px;height:59px}
+#ovReward .es-n{font-size:20px;line-height:1.1;color:var(--ink)}
+.es-r{width:100px;height:72px;font-size:21px;gap:4px}.es-b{gap:4px}.es-b .big{height:80px;font-size:33px}
+.es-r span+span{font-size:23px}
+.trt{font-size:32px;color:var(--coral)}
+
+/* boîtes de dialogue */
+.pnl{width:366px;display:flex;flex-direction:column;align-items:center;gap:12px;padding:8px 2px 6px;border-width:12px;border-image-width:20px}
+#ovDice,#ovSwap,#ovDraft,#ovEnd{padding:14px var(--pad)}
+#ovDice{gap:14px}#ovDice h2{font-size:34px}#dcS{font-size:21px!important;color:var(--ink)!important;min-height:50px}
+#dcRow{width:326px;min-height:92px;gap:4px}
+.dc-d{width:62px;border:8px solid transparent;padding:4px 0 0;image-rendering:pixelated}button.dc-d{background:none;border-image:url(/alchimiste/assets/ui-q.webp) 8 fill/16px}.dc-d.on{background:none;border-image:url(/alchimiste/assets/ui-g.webp) 8 fill/16px}
+.dc-d small{font-size:17px;color:var(--ink);white-space:nowrap}#dcRow:has(.dc-g) .dc-d{width:44px;border-width:8px 0;padding:4px 0 0}#dcRow:has(.dc-g) .dc-d small{font-size:16px}
+.dc-g{height:78px;min-width:26px;border:0;box-shadow:inset 0 0 0 2px #c89a3a;background:rgba(200,154,58,.12);font-size:28px}
+.es-t2{font-size:20px;color:var(--ink);padding:4px 12px}
+#ovOrder{gap:10px}#ovOrder p{font-size:20px!important}#orList{width:366px;gap:12px 6px;scrollbar-width:none;padding:4px 0}
+.es-pr2{font-size:23px}#orList small{font-size:17px}
+#ovSwap h2{font-size:34px}#ovSwap{justify-content:flex-start;gap:8px}.sw-l{width:366px;flex:1;min-height:0;max-height:none;scrollbar-width:none;padding:6px 0;gap:10px 6px;align-content:start}
+#swTxt{font-size:20px!important}
+.pk-in,.pk-b img{width:108px;height:154px}.df-c.pk{width:114px;height:162px;border:0;border-image:none}.df-l{gap:8px}
+#tipBox{width:336px;padding:8px 6px 6px;gap:9px;border-width:12px;border-image-width:20px}
+#tipBox h3{font-size:36px;color:var(--gold)!important}#tipBox .k{font-size:19px;color:var(--dim)}#tipBox p{font-size:22px;color:var(--ink)}#tipBox small{font-size:18px;color:var(--dim)}
+#tipBox .tpl span{font-size:20px;line-height:1.2;color:var(--dim);padding:1px 6px;display:grid;grid-template-columns:104px 1fr 34px;text-align:left}#tipBox .tpl span i{text-align:right;color:var(--coral)}#tipBox .tpl span.on{color:#fff;background:rgba(255,148,132,.18)}
+.tip{background:rgba(3,2,6,.8)}.sheet{background:rgba(3,2,6,.8)}
+.sh-box{padding:8px 4px 12px;gap:14px;border-width:12px;border-image-width:20px;border-bottom-width:4px}.sh-box h3{font-size:34px;line-height:1}
+.raz{font-size:20px;color:var(--dim);padding:4px 10px;border-image-source:url(/alchimiste/assets/ui-q.webp)}.raz.warn{border-image-source:url(/alchimiste/assets/ui-r.webp);color:var(--coral)}
+
+/* fin de partie */
+#ovEnd{justify-content:flex-end;padding-bottom:22px;gap:12px}#ovEnd h2{font-size:48px}#ovEnd p{font-size:22px;color:var(--ink)}
+#ovEnd.lose .art{filter:hue-rotate(-28deg) saturate(1.35) brightness(.85)}
+.pf{width:300px;display:flex;flex-direction:column;gap:6px;align-items:center;font-size:22px;color:var(--ink)}
+.pf .pfb{position:relative;width:300px;height:26px;background:#0b0a10;box-shadow:0 0 0 2px #000,0 0 0 4px #6a1a16}.pf .pfb i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(#ff9a70,#c8402c 60%,#7a1c18)}
+/* révélation */
+#ovReveal{background:#07060b}#ovReveal::before{background:radial-gradient(circle at 50% 42%,rgba(150,95,20,.55),transparent 60%),url(/alchimiste/assets/ui-wall.webp) 0 0/128px 96px}
+.rv-k{font-size:26px;letter-spacing:0}.rv-n{font-size:44px;color:var(--gold)}.rv-d{font-size:22px;color:var(--ink)}
+.flip{width:190px}.flip .card{--cw:190px}.flip .card>b{font-size:32px}
+@media (prefers-reduced-motion:reduce){.goal.rdy small{outline:0}}
+
+/* ---- retouches ---- */
+.ov p,.toast,.gd-b,#tipBox p{text-wrap:balance}
+#stage{background:linear-gradient(rgba(7,6,11,.62),rgba(7,6,11,.62)),url(/alchimiste/assets/ui-wall.webp) 0 0/128px 96px;image-rendering:pixelated}
+.goal>span{flex:1;min-width:0}
+.card.mate::after{top:4px;width:12px;height:12px;margin-left:-6px}
+.art{-webkit-mask:linear-gradient(#000 58%,transparent 97%);mask:linear-gradient(#000 58%,transparent 97%)}.art::after{display:none}
+.hero::after{background:linear-gradient(rgba(5,4,9,.85),rgba(5,4,9,0) 48px)}
+.scene{-webkit-mask:linear-gradient(#000 45%,rgba(0,0,0,.75) 70%);mask:linear-gradient(#000 45%,rgba(0,0,0,.75) 70%)}
+.rack .slot::after,.rack .sf:not(.full){background:rgba(0,0,0,.5);box-shadow:inset 0 0 0 2px #1a0f08,inset 0 4px 0 rgba(0,0,0,.5),0 1px 0 rgba(255,220,170,.16)}
+.rack .shelf.rdy .sf{box-shadow:inset 0 0 0 2px var(--gold),0 0 10px rgba(255,215,122,.5)}
+#ovReward .es-s{white-space:nowrap;font-size:18px;overflow:hidden}
+.es-b .es-r{width:84px}.es-b .big{height:78px;font-size:31px}
+.es-r .gem2{width:18px;height:18px;transform:rotate(45deg);border:2px solid #c89a3a;background:radial-gradient(circle at 35% 35%,#ff7a6a,#a01828 50%,#3a0610);margin-top:3px}
+.es-p{min-height:92px}.es-m{gap:6px;-webkit-mask:linear-gradient(#000 calc(100% - 14px),transparent);mask:linear-gradient(#000 calc(100% - 14px),transparent);padding-bottom:8px}
+#tabs{padding:0 2px}
+.rack{bottom:0}.rack::before{opacity:1}
+.tab-play .pl{margin-top:-14px}
+#stage>.hero{min-height:140px}
+.es-p{min-height:0;padding:0;gap:7px}.es-pc{flex:none;width:44px;display:flex;flex-direction:column;align-items:center;gap:5px}
+.es-pr{position:static;font-size:23px;gap:3px}.es-pr .or{width:19px;height:19px}
+.es-pt small{margin-top:2px;min-height:53px}
+.tab-play .pl{width:48px;height:48px;margin-top:-10px}.tab-play .pl img{width:32px;height:33px}
+#ovDice .big,#bRestart{font-size:28px}
+.es-l{white-space:nowrap}.es-m .es-l{font-size:19px}
+/* dés spéciaux dessinés */
+.k-or .face,.k-maudit .face,.k-jumeau .face,.k-leste .face,.k-vif .face{filter:none}
+.k-or .face{background-image:url(/alchimiste/assets/de-or.webp)}.k-maudit .face{background-image:url(/alchimiste/assets/de-maudit.webp)}.k-jumeau .face{background-image:url(/alchimiste/assets/de-jumeau.webp)}.k-leste .face{background-image:url(/alchimiste/assets/de-leste.webp)}.k-vif .face{background-image:url(/alchimiste/assets/de-vif.webp)}
+.k-or,.k-maudit,.k-jumeau,.k-leste,.k-vif{filter:none}
+.die.sel.k-or,.die.sel.k-maudit,.die.sel.k-jumeau,.die.sel.k-leste,.die.sel.k-vif{filter:drop-shadow(0 0 8px rgba(255,240,200,.9))}
+.k-maudit .pips i.p::after{background:#ffe0d0;box-shadow:0 0 0 1px #2a0808}.k-leste .pips i.p::after{background:#f0e8e4;box-shadow:0 0 0 1px #1a1418}
+.k-jumeau .pips i.p::after,.k-vif .pips i.p::after{background:#0c1420;box-shadow:0 1px 0 rgba(255,255,255,.45)}
+.k-or .pips,.k-maudit .pips,.k-jumeau .pips,.k-leste .pips,.k-vif .pips{left:14px;right:14px;top:13px;bottom:18px}
+.logo small{margin-top:4px;font-size:32px}
+/* store : encoche, barre du bas, badge bêta */
+#fit{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#fit::before,#fit::after{content:"";position:absolute;left:0;right:0;z-index:-1}
+#fit::before{top:0;height:calc(env(safe-area-inset-top) + 2px);background:#050409}#fit::after{bottom:0;height:calc(env(safe-area-inset-bottom) + 2px);background:#0c0a11}
+html.sa,html.sa body{height:100vh}html.sa #fit{bottom:auto;height:100vh}@supports(height:100lvh){html.sa,html.sa body{height:100lvh}html.sa #fit{height:100lvh}}
+.beta{align-self:center;font-size:18px;line-height:1;color:#1a1208;background:var(--gold);padding:4px 10px;box-shadow:0 0 0 2px #000;margin-top:-4px}
+.cl{font-size:19px;line-height:1.15;color:var(--dim);text-align:center;margin:0}.cl button{color:#bfeeff;text-decoration:underline;padding:8px 2px}.cl.ok{color:var(--green)}
+</style>
+<script>if(navigator.standalone===true||matchMedia("(display-mode: standalone),(display-mode: fullscreen)").matches)document.documentElement.classList.add("sa")</script>
+<div id="fit"><div id="stage">
+
+<div class="hero">
+<div class="scene"><img src="/alchimiste/assets/mage.webp" alt="Dans l'obscurité, un vieux mage au chapeau pointu, aux yeux luisants, éclairé par la fiole qu'il tient, un chat noir sur l'épaule">
+<div class="glow flick" style="left:102px;top:189px;width:180px;height:180px;background:radial-gradient(circle,rgba(255,190,90,.35) 0%,rgba(255,160,60,0) 65%)"></div>
+<div class="glow pulse" id="eyeGlow" style="left:148px;top:93px;width:90px;height:32px"></div>
+<div class="glow pulse" style="left:304px;top:107px;width:52px;height:28px;background:radial-gradient(ellipse,rgba(216,236,90,.45) 0%,rgba(216,236,90,0) 70%)"></div></div>
+<div class="lvl hud"><span id="lvlTxt"></span><span class="gold" aria-label="Or"><i class="or"></i><b id="goldTxt"></b></span></div>
+<div class="boss" id="boss"></div>
+<div class="rack" id="rack"><div class="cats" id="cats"></div><div class="shelf" id="shelf"></div></div>
+<div class="banner" id="banner"></div>
+<div class="bubble" id="bubble" role="status"></div>
+<div class="stamp" id="stamp" aria-hidden="true"></div>
+</div>
+
+<button class="goals" id="goals" aria-label="Voir l’arbre du Grand Œuvre"></button>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<div class="bar" id="bar"><i id="barG"></i><i id="barF"></i><span><b id="score"></b><small id="seuil"></small></span><button class="bend" id="bEnd" style="display:none"></button></div>
+
+<div class="stats" style="gap:0">
+<div class="st"><b style="color:#7fd6c2">Essence</b><div class="pn pv"><span id="ess">0</span></div></div>
+<div class="op">×</div>
+<div class="st"><b style="color:#f08a7a">Mult</b><div class="pn pc"><span id="mult">1</span></div></div>
+<div class="op">=</div>
+<div class="st"><b style="color:#ffd77a">Total</b><div class="pn po"><span id="tot">0</span></div></div>
+</div>
+
+<div class="lbl"><span>Ingrédients</span><em id="recName" data-e="Choisis tes ingrédients"></em></div>
+<div class="hand" id="hand"></div>
+<div class="lbl"><span>Dés</span><em id="comboName"></em></div>
+<div class="dice" id="dice"></div>
+
+<div class="acts">
+<button class="side" id="bReroll" aria-label="Relancer les dés marqués"><img src="/alchimiste/assets/b2-relance.webp" alt=""><span id="nReroll"></span><u>Relancer</u></button>
+<button class="fuse" id="bFuse"><b>Fusionner</b><span id="nHands"></span></button>
+<button class="side" id="bDisc" aria-label="Défausser les cartes choisies"><i class="dfs"><img src="/alchimiste/assets/dos-carte.webp" alt=""><img src="/alchimiste/assets/dos-carte.webp" alt=""></i><span id="nDisc"></span><u>Défausser</u></button>
+</div>
+
+<div class="gd" id="guide"><div class="gd-b" id="gdB"></div><svg class="gd-p" id="gdP" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"></svg></div>
+<div class="tip" id="tip" role="dialog" aria-label="Fiche"><div id="tipBox"></div></div>
+
+<div class="ov on" id="ovStart">
+<div class="art"><img src="/alchimiste/assets/mage.webp" alt=""></div>
+<h1 class="logo">Alchimiste<small>dés et cartes</small></h1>
+<span class="beta">Bêta</span>
+<p>Combine, lance les dés, et forge la <b>Pierre philosophale</b>.</p>
+<div class="how" id="how"><span><b>1</b>Deux cartes réagissent</span><span><b>2</b>Les dés multiplient</span><span><b>3</b>Le résultat se refusionne</span></div>
+<div class="chips" id="chips"></div>
+<button class="big" id="bPlay">Jouer</button>
+</div>
+
+<div class="ov modal" id="ovDraft">
+<h2 id="dfTitle"></h2>
+<p id="dfSub" style="font-size:20px"></p>
+<div class="df-l" id="dfList"></div>
+<button class="big" id="bDfOk">Ajouter au paquet</button>
+</div>
+
+<div class="ov modal" id="ovReward"></div>
+
+<div class="ov modal" id="ovOrder">
+<div class="es-h"><h2>Commande au chat</h2><span class="es-g" id="orGold"></span></div>
+<p style="font-size:19px">Il garde l’ingrédient pour le prochain niveau.</p>
+<div id="orList"></div>
+<button class="ghost" data-back="ovOrder">Retour</button>
+</div>
+
+<div class="ov modal" id="ovDice">
+<div class="pnl">
+<h2 id="dcT"></h2>
+<p id="dcS"></p>
+<div id="dcRow"></div>
+<button class="es-t2" id="dcRe">Changer de place</button>
+<button class="big" id="dcOk">Acheter</button>
+<button class="ghost" data-back="ovDice">Retour</button>
+</div>
+</div>
+
+<div class="ov modal" id="ovReveal" role="dialog" aria-label="Récompense">
+<div class="rays"></div>
+<div class="rv-k" id="rvK"></div>
+<div id="rvObj"></div>
+<div class="rv-n" id="rvN"></div>
+<div class="rv-d" id="rvD"></div>
+<button class="big" id="bReveal" style="position:relative">Super !</button>
+</div>
+
+<div class="ov" id="ovCards">
+<button class="back" data-back="ovCards" aria-label="Retour"><i class="ic ic-back"></i></button>
+<h2>Collection</h2>
+<p id="cardsCount"></p>
+<div class="ccol" id="cardsList"></div>
+</div>
+
+<div class="ov" id="ovDeck">
+<button class="back" id="bDkBack2" aria-label="Retour"><i class="ic ic-back"></i></button>
+<h2>Paquet</h2>
+<p class="dk-n" id="dkN"></p>
+<p id="dkRule" style="font-size:18px"></p>
+<div class="ccol" id="dkList"></div>
+<div class="dk-b"><button class="ghost" id="bDkAuto">Paquet auto</button></div>
+<button class="big" id="bDkGo">Commencer</button>
+</div>
+
+<div class="ov modal" id="ovSwap" style="z-index:9">
+<h2>Paquet plein</h2>
+<div id="swNew"></div>
+<p id="swTxt" style="font-size:20px"></p>
+<div class="sw-l" id="swList"></div>
+<button class="ghost" id="bSwKeep">Garder en collection</button>
+</div>
+
+<div class="ov" id="ovGrim">
+<h2>Grand Œuvre</h2>
+<p id="grimCount"></p>
+<div class="gt-tabs" id="gTabs"><button data-gv="tree" class="on" style="--c:#ffd77a">Arbre</button><button data-gv="list" style="--c:#7fd6c2">Autres recettes</button></div>
+<div class="gview" id="gView"><div id="gWorld"><svg id="gLinks" aria-hidden="true"></svg><div id="gNodes"></div></div>
+<div class="ginfo" id="gInfo" role="status"></div>
+<div class="gzoom"><button id="gzOut" aria-label="Dézoomer">−</button><button id="gzFit" aria-label="Voir tout l’arbre">Tout</button><button id="gzIn" aria-label="Zoomer">+</button></div></div>
+<div class="ft" id="grimList" style="display:none"></div>
+<button class="big" id="bGrimGo" style="display:none">Continuer</button>
+</div>
+
+<div class="ov" id="ovShop">
+<button class="back" data-back="ovShop" aria-label="Retour"><i class="ic ic-back"></i></button>
+<h2>Le chat noir</h2>
+<p>Il garde les éclats d’âme gagnés à chaque niveau réussi.</p>
+<p class="shards" id="shopShards"></p>
+<div id="shopList" style="display:flex;flex-direction:column;gap:6px"></div>
+</div>
+
+<div class="ov modal" id="ovEnd">
+<div class="art"><img src="/alchimiste/assets/mage.webp" alt=""></div>
+<h2 id="endTitle"></h2>
+<p id="endText"></p>
+<p class="shards" id="endShards"></p>
+<button class="big" id="bRestart">Recommencer</button>
+<button class="ghost" id="bHome2">Accueil</button>
+</div>
+
+
+<div class="sheet" id="setSheet" style="z-index:10" role="dialog" aria-label="Réglages"><div class="sh-box">
+<h3>Réglages</h3>
+<p style="margin:0;font-size:19px;color:#8a8c9a;text-align:center">La remise à zéro efface tout : cartes, recettes, arbre et éclats.</p>
+<p class="cl" data-cl></p>
+<div class="sw-r"><button class="ghost" id="bSnd"></button><button class="ghost" id="bFast"></button></div>
+<button class="raz" data-raz>Remise à zéro</button>
+<button class="big" id="bSetClose">Fermer</button>
+</div></div>
+
+<button id="bGear" aria-label="Réglages"><i class="ic ic-gear"></i></button>
+<nav id="tabs" aria-label="Navigation">
+<button class="tab" data-tab="shop"><img src="/alchimiste/assets/i-chat.webp" alt="">Chat noir<span class="bdg" id="bdgShop">!</span></button>
+<button class="tab" data-tab="deck"><img src="/alchimiste/assets/dos-carte.webp" alt="" style="width:30px">Paquet</button>
+<button class="tab tab-play" data-tab="home"><span class="pl"><img src="/alchimiste/assets/de-os.webp" alt=""></span>Jouer</button>
+<button class="tab" data-tab="cards"><img src="/alchimiste/assets/carte-feu.webp" alt="" style="width:30px">Collection<span class="bdg" id="bdgCards"></span></button>
+<button class="tab" data-tab="tree"><span class="gem"><i></i></span>Arbre</button>
+</nav>
+
+</div></div>
+
+<script src="/cloud.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const PIPS={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+const RM=matchMedia('(prefers-reduced-motion: reduce)');
+
+// ---------- cartes ----------
+// t : 0 élément, 1 composé, 2 avancé, 3 principe
+const C={
+ feu:{n:'Feu',t:0,img:'carte-feu',g:'rgba(255,140,50,.9)',c:'#ffb070'},
+ eau:{n:'Eau',t:0,img:'carte-eau',g:'rgba(80,170,255,.9)',c:'#8cc4ff'},
+ air:{n:'Air',t:0,img:'carte-air',g:'rgba(235,230,215,.9)',c:'#ece6d8'},
+ terre:{n:'Terre',t:0,img:'carte-terre',g:'rgba(170,210,70,.9)',c:'#b8d870'},
+ lave:{n:'Lave',t:1,els:['feu','terre'],bg:'#5a1a0c'},
+ vapeur:{n:'Vapeur',t:1,els:['eau','feu'],bg:'#3a3f52'},
+ eclair:{n:'Éclair',t:1,els:['air','feu'],bg:'#3a2a5e'},
+ boue:{n:'Boue',t:1,els:['eau','terre'],bg:'#3a2a18'},
+ pluie:{n:'Pluie',t:1,els:['air','eau'],bg:'#1a3050'},
+ sable:{n:'Sable',t:1,els:['air','terre'],bg:'#5a4a24'},
+ ponce:{n:'Ponce',t:2,els:['feu','terre','air'],bg:'#4a4440'},
+ basalte:{n:'Basalte',t:2,els:['feu','terre','eau'],bg:'#22242a'},
+ verre:{n:'Verre',t:2,els:['air','terre','feu'],bg:'#2a4a50'},
+ geyser:{n:'Geyser',t:2,els:['eau','feu','terre'],bg:'#2a4a6a'},
+ nuage:{n:'Nuage',t:2,els:['eau','feu','air'],bg:'#50566a'},
+ orage:{n:'Orage',t:2,els:['air','feu','eau'],bg:'#2a2050'},
+ brique:{n:'Brique',t:2,els:['eau','terre','feu'],bg:'#6a2a1a'},
+ plante:{n:'Plante',t:2,els:['air','eau','terre'],bg:'#1e4a1e'},
+ golem:{n:'Golem',t:2,els:['eau','terre','air','feu'],bg:'#3a3022'},
+ fulgurite:{n:'Fulgurite',t:2,els:['air','terre','feu'],bg:'#4a3a5a'},
+ brasier:{n:'Brasier',t:1,els:['feu'],bg:'#5a1a0c'},source:{n:'Source',t:1,els:['eau'],bg:'#1a3050'},
+ bourrasque:{n:'Bourrasque',t:1,els:['air'],bg:'#3a3f52'},rocher:{n:'Rocher',t:1,els:['terre'],bg:'#3a2a18'},
+ magma:{n:'Magma',t:1,els:['feu','terre'],bg:'#5a1a0c'},
+ fournaise:{n:'Fournaise',t:2,els:['feu'],bg:'#5a1a0c'},ocean:{n:'Océan',t:2,els:['eau'],bg:'#1a3050'},
+ montagne:{n:'Montagne',t:2,els:['terre'],bg:'#3a2a18'},ouragan:{n:'Ouragan',t:2,els:['air'],bg:'#3a3f52'},
+ volcan:{n:'Volcan',t:2,els:['feu','terre','air'],bg:'#5a1a0c'},
+ obsidienne:{n:'Obsidienne',t:2,ch:1,els:['feu','terre','eau','air'],bg:'#22242a'},incendie:{n:'Incendie',t:2,ch:1,els:['feu','terre','air','eau'],bg:'#5a1a0c'},
+ ebullition:{n:'Ébullition',t:2,ch:1,els:['eau','feu','terre','air'],bg:'#2a4a6a'},brume:{n:'Brume',t:2,ch:1,els:['eau','air','feu'],bg:'#50566a'},
+ tempete:{n:'Tempête',t:2,ch:1,els:['air','feu','terre'],bg:'#2a2050'},vie:{n:'Vie',t:2,ch:1,els:['air','eau','terre','feu'],bg:'#1e4a1e'},
+ falaise:{n:'Falaise',t:2,ch:1,els:['terre','feu','air'],bg:'#3a3022'},terrecuite:{n:'Terre cuite',t:2,ch:1,els:['terre','eau','air','feu'],bg:'#6a2a1a'},
+ soufre:{n:'Soufre',t:3,img:'carte-soufre',g:'rgba(255,220,60,.9)',c:'#ffe070'},
+ mercure:{n:'Mercure',t:3,img:'carte-mercure',g:'rgba(200,210,230,.9)',c:'#d8dce8'},
+ sel:{n:'Sel',t:3,img:'carte-sel',g:'rgba(160,200,255,.9)',c:'#cfe4ff'},
+ ether:{n:'Éther',t:3,img:'carte-ether',g:'rgba(200,150,255,.9)',c:'#e0c8ff'}
+};
+const ELS=['feu','eau','air','terre'];
+const elsOf=id=>C[id].t===0?[id]:(C[id].els||[]);
+const BASE=[5,15,35,25];
+
+// ---------- recettes : clé = ingrédients triés ----------
+// [nom, essence, palier, carte débloquée, visible au grimoire]
+const R={};
+const add=(ids,n,e,tier,out,vis=true)=>{R[ids.slice().sort().join('+')]={n,e,tier,out,vis}};
+// éléments seuls
+[['feu','Étincelle'],['eau','Goutte'],['air','Souffle'],['terre','Caillou']].forEach(([k,a])=>add([k],a,10,0));
+// génération 1 -> débloquent une carte
+add(['feu','feu'],'Brasier',25,1,'brasier');add(['eau','eau'],'Source',25,1,'source');add(['air','air'],'Bourrasque',25,1,'bourrasque');add(['terre','terre'],'Rocher',25,1,'rocher');
+add(['feu','terre'],'Lave',30,1,'lave');add(['eau','feu'],'Vapeur',30,1,'vapeur');add(['air','feu'],'Éclair',30,1,'eclair');
+add(['eau','terre'],'Boue',30,1,'boue');add(['air','eau'],'Pluie',30,1,'pluie');add(['air','terre'],'Sable',30,1,'sable');
+add(['feu','feu','terre'],'Magma',45,1,'magma');
+// hors arbre (3 éléments)
+[[['air','eau','eau'],'Averse'],[['eau','eau','terre'],'Marais'],[['air','air','feu'],'Foudre'],[['air','air','eau'],'Embruns'],[['air','air','terre'],'Dune'],[['eau','terre','terre'],'Argile']]
+ .forEach(([i,n])=>add(i,n,45,0));
+// génération 2 (une carte + un élément ou une carte)
+add(['lave','air'],'Ponce',70,2,'ponce');add(['lave','eau'],'Basalte',70,2,'basalte');add(['sable','feu'],'Verre',70,2,'verre');
+add(['vapeur','terre'],'Geyser',70,2,'geyser');add(['vapeur','air'],'Nuage',70,2,'nuage');add(['eclair','pluie'],'Orage',90,2,'orage');
+add(['boue','feu'],'Brique',70,2,'brique');add(['pluie','terre'],'Plante',70,2,'plante');add(['boue','eclair'],'Golem',90,2,'golem');add(['eclair','sable'],'Fulgurite',90,2,'fulgurite');
+add(['brasier','feu'],'Fournaise',70,2,'fournaise');add(['source','eau'],'Océan',70,2,'ocean');add(['rocher','terre'],'Montagne',70,2,'montagne');
+add(['bourrasque','air'],'Ouragan',70,2,'ouragan');add(['magma','air'],'Volcan',90,2,'volcan');
+// chefs-d'œuvre (deux cartes de génération 2)
+add(['fulgurite','ponce','feu'],'Obsidienne',180,2,'obsidienne');add(['fournaise','plante','air'],'Incendie',180,2,'incendie');
+add(['geyser','volcan','feu'],'Ébullition',180,2,'ebullition');add(['ocean','nuage','air'],'Brume',180,2,'brume');
+add(['ouragan','orage','eau'],'Tempête',180,2,'tempete');add(['golem','plante','air'],'Vie',180,2,'vie');
+add(['montagne','basalte','eau'],'Falaise',180,2,'falaise');add(['brique','verre','feu'],'Terre cuite',180,2,'terrecuite');
+// cartes composées / avancées jouées seules
+Object.keys(C).filter(k=>C[k].t===1).forEach(k=>add([k],C[k].n,30,1,null,false));
+Object.keys(C).filter(k=>C[k].t===2).forEach(k=>add([k],C[k].n,70,2,null,false));
+// principes
+add(['soufre'],'Soufre',50,3);add(['mercure'],'Mercure',50,3);add(['sel'],'Sel',50,3);add(['ether'],'Éther',50,3);
+add(['feu','soufre'],'Feu grégeois',120,3);add(['air','ether'],'Quintessence',120,3);add(['eau','mercure'],'Eau-forte',120,3);add(['sel','terre'],'Natron',120,3);
+add(['mercure','soufre'],'Cinabre',150,3);add(['mercure','sel'],'Calomel',150,3);add(['sel','soufre'],'Alun',150,3);
+add(['ether','soufre'],'Phlogistique',150,3);add(['ether','mercure'],'Azoth',150,3);add(['ether','sel'],'Vitriol',150,3);
+const PRF={soufre:['incendie','obsidienne'],mercure:['brume','ebullition'],ether:['tempete','vie'],sel:['falaise','terrecuite']};
+Object.entries(PRF).forEach(([p,ids])=>{R[ids.slice().sort().join('+')]={n:C[p].n,e:250,tier:3,vis:true,pr:p}});
+add(['ether','mercure','sel','soufre'],'Pierre philosophale',500,4);
+{const BG={feu:'#5a1a0c',eau:'#1a3050',air:'#3a3f52',terre:'#3a2a18'};let i=0;
+ Object.keys(R).forEach(k=>{const r=R[k];if(!r.vis||r.out||r.pr||r.tier>=4)return;
+  const ids=k.split('+');if(ids.length===1)return;
+  const els=[...new Set(ids.flatMap(elsOf))],id='r'+(++i);
+  C[id]={n:r.n,t:r.tier===3?2:1,els,bg:BG[els[0]]||'#3a2a50',rec:true};r.out=id;add([id],r.n,r.e,r.tier,null,false)})}
+{const SL=n=>n.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z]/g,'');
+ Object.keys(C).forEach(id=>{if(!C[id].img)C[id].img='carte-'+(C[id].rec?SL(C[id].n):id)})}
+const GKEYS=Object.keys(R).filter(k=>R[k].vis);
+const TIERN=['Éléments','Composés','Avancés','Principes','Le Grand Œuvre'];
+const GTIER=['Recettes simples','Composés','Avancés','Principes','Le Grand Œuvre'];
+
+// ---------- catalyseurs, dés, boutique ----------
+// f(x) : x = contexte de la fusion ; renvoie {e:+Essence}, {m:+Mult} ou {x:×Mult}
+const CATS={
+ chaudron:{n:'Chaudron fêlé',d:'+20 Essence si la recette contient du feu.',i:'c2-chaudron',c:'#ffb070',p:5,f:x=>x.els.has('feu')&&{e:20}},
+ soufflet:{n:'Soufflet',d:'+20 Essence si la recette contient de l’air.',i:'c2-soufflet',c:'#ece6d8',p:5,f:x=>x.els.has('air')&&{e:20}},
+ rune:{n:'Pierre runique',d:'+20 Essence si la recette contient de la terre.',i:'c2-rune',c:'#b8d870',p:5,f:x=>x.els.has('terre')&&{e:20}},
+ maree:{n:'Perle des marées',d:'+20 Essence si la recette contient de l’eau.',i:'c3-maree',c:'#8cc4ff',p:5,f:x=>x.els.has('eau')&&{e:20}},
+ cristal:{n:'Cristal de lune',d:'+2 Mult à chaque fusion.',i:'c2-cristal',c:'#c8c4ff',p:5,f:()=>({m:2})},
+ mortier:{n:'Mortier',d:'+1 relance de dés à chaque niveau.',i:'c2-mortier',c:'#ffd77a',p:4,b:'+1'},
+ besace:{n:'Besace de cuir',d:'+2 défausses à chaque niveau.',i:'c3-besace',c:'#ffd77a',p:4,b:'+2'},
+ bourse:{n:'Bourse sans fond',d:'+3 or à la fin de chaque niveau.',i:'c3-bourse',c:'#ffd77a',p:5,b:'+3'},
+ foudre:{n:'Foudre en bouteille',d:'Une suite donne +4 Mult.',i:'c2-foudre',c:'#8ab4ff',p:5,f:x=>/uite/.test(x.combo)&&{m:4}},
+ miroir:{n:'Miroir d’argent',d:'Une paire ou un brelan donne +3 Mult.',i:'c3-miroir',c:'#d8dce8',p:5,f:x=>/^(Paire|Double paire|Brelan)$/.test(x.combo)&&{m:3}},
+ meche:{n:'Mèche courte',d:'La 1ʳᵉ fusion du niveau donne +5 Mult.',i:'c3-meche',c:'#ffb070',p:5,f:x=>x.first&&{m:5}},
+ loupe:{n:'Loupe d’apprenti',d:'+50 Essence si la recette allume l’arbre.',i:'c3-loupe',c:'#e0c8ff',p:6,f:x=>x.nw&&{e:50}},
+ plume:{n:'Plume légère',d:'Une recette de 2 cartes donne +3 Mult.',i:'c3-plume',c:'#ece6d8',p:6,f:x=>x.n===2&&{m:3}},
+ oeil:{n:'Œil du chat',d:'Chaque dé qui montre 6 donne +2 Mult.',i:'c3-oeil',c:'#d8e070',p:6,f:x=>{const k=x.dice.filter(v=>v===6).length;return k&&{m:2*k}}},
+ balance:{n:'Balance juste',d:'+1 Mult par défausse restante.',i:'c3-balance',c:'#cfe4ff',p:6,f:x=>x.disc&&{m:x.disc}},
+ livre:{n:'Vieux grimoire',d:'+2 Essence par recette découverte.',i:'c3-livre',c:'#ffd77a',p:7,f:x=>({e:2*x.known})},
+ alambic:{n:'Alambic',d:'Une réaction en chaîne donne +3 Mult de plus.',i:'c3-alambic',c:'#8cc4ff',p:7,f:x=>x.chain&&{m:3}},
+ sablier:{n:'Sablier fêlé',d:'La dernière fusion du niveau : Mult ×2.',i:'c3-sablier',c:'#f0a0a0',p:7,f:x=>x.last&&{x:2}},
+ trepied:{n:'Trépied',d:'Une recette de 3 cartes : Mult ×2.',i:'c3-trepied',c:'#f0a0a0',p:7,f:x=>x.n>=3&&{x:2}},
+ athanor:{n:'Athanor',d:'Mult ×1,5 tant que tu n’as relancé aucun dé du niveau.',i:'c3-athanor',c:'#f0a0a0',p:8,f:x=>!x.rolled&&{x:1.5}},
+ ouroboros:{n:'Ouroboros',d:'Gagne +1 Mult pour toute la quête à chaque réaction en chaîne.',i:'c3-ouroboros',c:'#9ccc4a',p:8,g:1,f:x=>x.cv.ouroboros&&{m:x.cv.ouroboros}},
+ salamandre:{n:'Salamandre',d:'Gagne +4 Essence pour toute la quête à chaque recette de feu.',i:'c3-salamandre',c:'#ffb070',p:8,g:1,f:x=>x.cv.salamandre&&{e:x.cv.salamandre}}
+};
+const catImg=k=>`<img src="/alchimiste/assets/${CATS[k].i}.webp" alt=""${/^carte-/.test(CATS[k].i)?` class="cz" style="border-color:${CATS[k].c}"`:''}>`;
+const DK={
+ or:{n:'Dé doré',d:'Compte comme deux dés de même valeur.',p:9},
+ maudit:{n:'Dé maudit',d:'Faces de 0 à 9 : risqué mais puissant.',p:5},
+ jumeau:{n:'Dé jumeau',d:'Copie le dé à sa gauche.',p:8},
+ leste:{n:'Dé lesté',d:'Ne fait jamais moins de 4.',p:6},
+ vif:{n:'Dé vif',d:'Se relance gratuitement s’il est relancé seul.',p:6}
+};
+const SHOP=[
+ {id:'deOr',n:'Dé doré de départ',d:'Chaque quête commence avec un dé doré.',p:8,i:'de-or'},
+ {id:'bourse',n:'Bourse du chat',d:'Chaque quête commence avec 8 or de plus.',p:6,i:'c3-bourse'},
+ {id:'place',n:'Paquet élargi',d:'+1 place dans ton paquet, jusqu’à 23 cartes.',p:8,lv:3,i:'dos-carte'},
+ {id:'relance',n:'Patte agile',d:'+1 relance à chaque niveau.',p:10,i:'b2-relance'},
+ {id:'griffe',n:'Griffe vive',d:'+1 défausse à chaque niveau.',p:10,i:'dos-carte'},
+ {id:'marchand',n:'Client fidèle',d:'Le premier « Changer » de chaque échoppe est gratuit.',p:8,i:'i-chat'},
+ {id:'de4',n:'Dé supplémentaire',d:'Chaque quête commence avec un dé de plus.',p:14,i:'de-os'},
+ {id:'vies',n:'Neuf vies',d:'Une fusion de secours par niveau si tu échoues.',p:15,i:'i-chat'}
+];
+// ---------- épreuves du mage (un niveau sur trois) ----------
+const TR={
+ gel:{n:'Le gel',d:'Ton premier dé est gelé : impossible de le relancer.'},
+ avare:{n:'L’avarice',d:'Aucune relance de dés.'},
+ vide:{n:'Le vide',d:'Aucune défausse.'},
+ hate:{n:'La hâte',d:'Une fusion de moins.'},
+ orgueil:{n:'L’orgueil',d:'Les paires ne comptent pas.'},
+ silence:{n:'Le silence',d:'Ton premier catalyseur est muet.'},
+ cendre:{n:'La cendre',d:'Les recettes de feu valent moitié moins d’Essence.',el:'feu'},
+ secheresse:{n:'La sécheresse',d:'Les recettes d’eau valent moitié moins d’Essence.',el:'eau'},
+ seisme:{n:'Le séisme',d:'Les recettes de terre valent moitié moins d’Essence.',el:'terre'},
+ calme:{n:'Le calme plat',d:'Les recettes d’air valent moitié moins d’Essence.',el:'air'}
+};
+const TUTO=[
+ 'Bienvenue, apprenti.<br>Touche le <b style="color:#ff8a3c;font-weight:400">Feu</b>, puis la <b style="color:#9ccc4a;font-weight:400">Terre</b>, et Fusionne.',
+ 'Voici l’<b style="color:#4aa8ff;font-weight:400">Eau</b>.<br>Essaie-la avec le <b style="color:#ff8a3c;font-weight:400">Feu</b>.',
+ 'L’<b style="color:#ece6d8;font-weight:400">Air</b> rejoint ta pioche.<br>Essaie-le avec le <b style="color:#ff8a3c;font-weight:400">Feu</b>.',
+ 'Et l’<b style="color:#4aa8ff;font-weight:400">Eau</b> avec la <b style="color:#9ccc4a;font-weight:400">Terre</b> ?',
+ 'Tes dés comptent maintenant : une paire double tes points.<br>Touche un dé pour le marquer, puis Relancer.',
+ 'À toi de jouer !<br>Appui long sur une carte ou un dé : sa fiche.'
+];
+const TG=[{need:['feu','terre'],t:'feu+terre'},{need:['eau','feu'],t:'eau+feu'},{need:['air','feu'],t:'air+feu'},{need:['eau','terre'],t:'eau+terre'}];
+const guideT=()=>S&&S.onb&&S.tuto>=0&&S.tuto<=3&&!S.cmd?TG[S.tuto].t:null;
+const diceOff=()=>false;
+
+// ---------- méta (gardé par le chat) ----------
+let META={shards:0,unl:{},found:{},best:0,tuto:false,cards:{}};
+try{Object.assign(META,JSON.parse(localStorage.getItem('alchi3-meta')||'{}'))}catch(e){}
+const META_FIX=()=>{if(META.cards)Object.keys(META.cards).forEach(k=>{if(!C[k])delete META.cards[k]});if(META.seen)Object.keys(META.seen).forEach(k=>{if(!C[k])delete META.seen[k]});if(Array.isArray(META.deck)&&META.deck.some(k=>!C[k]))META.deck=null;if(META.cards)Object.keys(R).forEach(k=>{if(R[k].out&&META.cards[R[k].out])META.found[k]=1});Object.keys(META.found).forEach(k=>{if(!R[k])delete META.found[k]})};
+const own=id=>{if(!META.cards)META.cards={};if(!META.cards[id]){META.cards[id]=1;saveMeta()}};
+const saveMeta=()=>{try{localStorage.setItem('alchi3-meta',JSON.stringify(META))}catch(e){}};
+if(META.unl.compose&&META.slots==null)META.slots=1;
+// ---------- paquet ----------
+const DLIM=()=>20+Math.min(3,META.slots||0);
+const elOk=d=>ELS.every(e=>cnt(d,e)>=2);
+const canRmEl=(d,id)=>C[id].t!==0||cnt(d,id)>2;
+const MAXC=id=>C[id].t===0?3:2;
+const isUnl=id=>C[id].t===0||!!(META.cards&&META.cards[id]);
+const pickable=id=>C[id].t<3&&!C[id].rec&&isUnl(id);
+const cnt=(d,id)=>d.filter(x=>x===id).length;
+const nEls=d=>d.filter(x=>C[x]&&C[x].t===0).length;
+const dSize=d=>d.filter(x=>C[x]&&C[x].t<3).length;
+function deckOk(d){return Array.isArray(d)&&d.every(id=>C[id]&&pickable(id))&&d.every(id=>cnt(d,id)<=MAXC(id))&&d.length<=DLIM()&&elOk(d)}
+function autoDeck(){
+ const L=DLIM(),d=[];ELS.forEach(e=>{d.push(e,e)});
+ const u=Object.keys(C).filter(id=>C[id].t>0&&!C[id].ch&&pickable(id)),uses=id=>kidsOf(id).length;
+ u.sort((a,b)=>uses(b)-uses(a)||C[a].t-C[b].t);
+ u.forEach(id=>{if(d.length<L)d.push(id)});
+ ELS.forEach(e=>{if(d.length<L&&d.length<12)d.push(e)});
+ return d.sort((a,b)=>C[a].t-C[b].t);
+}
+const startDeck=()=>deckOk(META.deck)?META.deck.slice():autoDeck();
+
+const rnd=n=>Math.floor(Math.random()*n);
+const pick=a=>a[rnd(a.length)];
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+let uid=0;
+let S=null;
+
+const BR={
+ feu:{n:'feu',p:'soufre',col:'#ff8a3c',ch:['feu+fulgurite+ponce','air+fournaise+plante'],pk:'incendie+obsidienne',nodes:['boue+feu','feu+sable','feu+feu+terre','feu+feu','feu+terre']},
+ eau:{n:'eau',p:'mercure',col:'#4aa8ff',ch:['feu+geyser+volcan','air+nuage+ocean'],pk:'brume+ebullition',nodes:['eclair+pluie','terre+vapeur','air+eau','eau+eau','eau+feu']},
+ air:{n:'air',p:'ether',col:'#c8a0ff',ch:['eau+orage+ouragan','air+golem+plante'],pk:'tempete+vie',nodes:['eclair+sable','air+vapeur','air+bourrasque','air+air','air+feu']},
+ terre:{n:'terre',p:'sel',col:'#9ccc4a',ch:['basalte+eau+montagne','brique+feu+verre'],pk:'falaise+terrecuite',nodes:['boue+eclair','pluie+terre','air+terre','terre+terre','eau+terre']}
+};
+const BKEYS=['feu','eau','air','terre'];
+const DU=id=>id==='ether'?"de l’":'du ',LE=id=>id==='ether'?"l’":'le ';
+const branchOf=k=>BKEYS.find(b=>BR[b].nodes.includes(k)||BR[b].ch.includes(k));
+const litCount=b=>[...BR[b].nodes,...BR[b].ch].filter(k=>S.lit[k]).length;
+const NB=7;
+const PREV={};BKEYS.forEach(b=>BR[b].nodes.forEach((k,i,a)=>{if(i<a.length-1)PREV[k]=a[i+1]}));
+const sealedK=k=>(!!PREV[k]&&!META.found[PREV[k]])||(!!(R[k]&&R[k].pr)&&!(S&&S.cmd===k));
+const ready=b=>litCount(b)>=NB&&!S.prin[b];
+function fresh(){
+ const deck=startDeck();
+ const kinds=['os','os'];
+ if(META.unl.de3||(META.tuto&&META.unl.de3==null)) kinds.push('os');
+ if(META.unl.de4) kinds.push('os');
+ if(META.unl.deOr) kinds[0]='or';
+ return {v:3,lvl:0,nl:0,score:0,hands:0,rerolls:0,discs:0,deck,draw:[],disc:[],hand:[],dice:[],kinds,handSize:5,cats:[],cv:{},cl:{},up:{},bonusR:0,bonusD:0,
+  gold:4+(META.unl.bourse?8:0),chain:0,fn:0,rolled:false,fails:0,serie:0,trials:{},trial:null,shop:null,asc:META.asc||0,best:0,
+  phase:'play',shelf:[null,null,null],runFound:{},lit:{},newLit:[],prin:{feu:false,eau:false,air:false,terre:false},cmd:null,cmdBranch:null,final:false,won:false,next:null,
+  vies:!!META.unl.vies,earned:0,swapQ:[],tuto:META.tuto?-1:0,onb:!META.tuto};
+}
+const isCmd=()=>!!S.cmd&&!S.final;
+const isFinal=()=>S.final;
+const nPrin=()=>BKEYS.filter(b=>S.prin[b]).length;
+const easy=()=>Math.pow(.85,S.fails||0);
+const trialOf=n=>{if((S.onb&&n<5)||n<5||(n-5)%3)return null;if(!S.trials[n]){const p=Object.keys(TR).filter(t=>t!=='silence'||S.cats.length);S.trials[n]=pick(p)}return S.trials[n]};
+const seuilAt=(n,tr)=>Math.round(240*Math.pow(1.27,Math.min(n,10)-3)*Math.pow(1.08,Math.max(0,n-10))*(tr?1.3:1)*Math.pow(1.35,S.asc||0)/10)*10;
+const seuil=()=>S.onb&&S.nl<=2?60:Math.max(10,Math.round(seuilAt(S.nl,S.trial)*easy()/10)*10);
+const needMult=()=>Math.max(2,(isFinal()?8:[2,3,4,6][nPrin()]||6)-(S.fails||0));
+const reached=()=>S.score>=seuil()&&(!S.onb||S.lvl>2||S.tuto<0||S.tuto>=(S.lvl===1?2:4));
+
+function rollDie(k){return k==='maudit'?rnd(10):k==='leste'?4+rnd(3):1+rnd(6)}
+function syncTwins(){S.dice.forEach((d,i)=>{if(d.k==='jumeau'){const n=S.dice[i-1]&&S.dice[i-1].k!=='jumeau'?S.dice[i-1]:S.dice[i+1];if(n)d.v=n.v}})}
+function rollAll(){S.dice=S.kinds.map(k=>({k,v:rollDie(k),sel:false}));syncTwins()}
+function drawUp(){
+ while(S.hand.length<S.handSize){
+  if(!S.draw.length){if(!S.disc.length)break;S.draw=shuffle(S.disc);S.disc=[]}
+  S.hand.push({c:S.draw.pop(),id:++uid,sel:false,fresh:true});
+ }
+}
+function pullToHand(ids){
+ ids.forEach(c=>{const k=S.draw.indexOf(c);if(k>=0)S.draw.splice(k,1);S.hand.push({c,id:++uid,sel:false,fresh:true})});
+}
+const chooseCmd=b=>BR[b].pk;
+function startLevel(){
+ S.vies=!!META.unl.vies;
+ S.lvl++;S.score=0;S.cmd=null;S.cmdBranch=null;S.final=false;S.trial=null;S.chain=0;S.fn=0;S.rolled=false;S.newLit=[];S.shop=null;S.ov=false;
+ const b=BKEYS.find(ready);
+ if(nPrin()===4){S.final=true;S.cmd='ether+mercure+sel+soufre'}
+ else if(b){S.cmdBranch=b;S.cmd=chooseCmd(b)}
+ else{S.nl++;S.trial=trialOf(S.nl)}
+ S.hands=(S.onb?4:5)-(S.trial==='hate'?1:0);S.maxHands=S.hands;
+ S.rerolls=S.trial==='avare'?0:3+S.bonusR+(META.unl.relance?1:0)+(S.cats.includes('mortier')?1:0)+(S.cmd?2:0);
+ S.discs=S.trial==='vide'?0:3+S.bonusD+(META.unl.griffe?1:0)+(S.cats.includes('besace')?2:0);
+ if(S.onb&&S.lvl>2)S.onb=false;
+ const okEl=S.onb&&S.lvl===1?['feu','terre','eau']:null;
+ S.draw=shuffle(S.deck.filter(c=>!okEl||C[c].t>0||okEl.includes(c)));S.disc=[];S.hand=[];
+ S.shelf.forEach(h=>{if(h&&h.b==null){const k=S.draw.indexOf(h.c);if(k>=0)S.draw.splice(k,1)}else if(h)h.b=-1});
+ if(S.cmd){
+  const ids=S.cmd.split('+');
+  ids.forEach(c=>own(c));
+  pullToHand(ids);drawUp();
+ }else{if(S.onb&&S.lvl===1)pullToHand(['feu','terre','eau','feu']);drawUp();ensureHand()}
+ rollAll();
+ S.phase='play';
+ render(true);
+ if(S.onb&&S.lvl===2) reveal({card:'air',k:'Nouvel élément !',n:'Air',d:'Le dernier élément. Avec les 4, les recettes se multiplient.'});
+ if(isFinal()) toast('Le Grand Œuvre :<br>fusionne les 4 principes avec au moins ×'+needMult(),3000);
+ else if(isCmd()) toast('Commande '+DU(BR[b].p)+C[BR[b].p].n+' :<br>'+S.cmd.split('+').map(c=>C[c].n).join(' + ')+', au moins ×'+needMult(),3000);
+ else if(S.trial){snd('trial');toast('<span style="color:#ff8a7a">Épreuve : '+TR[S.trial].n+'</span><br><span style="font-size:20px">'+TR[S.trial].d+'</span>',3200)}
+}
+
+// ---------- calculs ----------
+function selCards(){return S.hand.filter(h=>h.sel)}
+const isHot=h=>h.b!=null&&h.b===S.fn&&S.fn>0;
+const SOLO=[10,15,30,50];
+function recipe(cs){
+ cs=cs||selCards(); if(!cs.length) return null;
+ const ids=cs.map(h=>h.c), key=ids.slice().sort().join('+');
+ let r=R[key];
+ const els=new Set(ids.flatMap(elsOf)),sealed=!!(r&&ids.length>1&&sealedK(key)),solo=ids.length===1;
+ let name,ess;
+ if(sealed){name='Recette scellée';ess=10}
+ else if(solo){name=C[ids[0]].t===0&&r?r.n:C[ids[0]].n;ess=C[ids[0]].ch?60:SOLO[C[ids[0]].t]}
+ else if(r){name=r.n;ess=r.e+(S.up[r.tier]||0)}
+ else{name='Rien ne réagit';ess=5}
+ const ok=!!r&&!sealed;
+ return {key,name,ess,known:ok,r:ok?r:null,sealed,solo,n:ids.length,els,dud:!r||sealed,hot:ok&&!solo&&cs.some(isHot)};
+}
+function combo(){
+ const vals=[];S.dice.forEach(d=>{vals.push(d.v);if(d.k==='or')vals.push(d.v)});
+ const cnt={};vals.forEach(x=>cnt[x]=(cnt[x]||0)+1);
+ const g=Object.values(cnt).sort((a,b)=>b-a);
+ const u=[...new Set(vals)].sort((a,b)=>a-b);
+ let run=1,br=1;for(let i=1;i<u.length;i++){run=u[i]===u[i-1]+1?run+1:1;br=Math.max(br,run)}
+ const o=[['Rien',1]],q=(n,m)=>o.push([n,m+(S.cl[n]||0)]);
+ if(g[0]>=2&&S.trial!=='orgueil') q('Paire',2);
+ if(br>=3) q('Suite',3);
+ if(g[0]>=3) q('Brelan',4);
+ if(g[0]>=2&&g[1]>=2) q('Double paire',3);
+ if(br>=4) q('Petite suite',5);
+ if(g[0]===3&&g[1]>=2) q('Full',6);
+ if(g[0]>=4) q('Carré',7);
+ if(br>=5) q('Grande suite',7);
+ if(g[0]>=5) q('Quinte',10);
+ const [name,m]=o.reduce((a,b)=>b[1]>a[1]?b:a);
+ return {name,m};
+}
+const chainNext=r=>r&&r.hot?S.chain+1:0;
+// Essence × Mult, puis la réaction en chaîne, puis chaque catalyseur de gauche à droite
+function evalScore(r,c){
+ let e=r?r.ess:0,m=c.m;const st=[];
+ const ch=chainNext(r);
+ if(ch){m+=ch*2;st.push({k:'chain',t:'m',v:ch*2})}
+ if(r&&S.trial&&TR[S.trial].el&&r.els.has(TR[S.trial].el)){const d=Math.floor(e/2);e-=d;st.push({k:'trial',t:'e',v:-d})}
+ const x={els:r?r.els:new Set(),n:r&&r.r?r.n:0,combo:c.name,dice:S.dice.map(d=>d.v),first:S.fn===0,last:S.hands===1,chain:ch,rolled:S.rolled,disc:S.discs,
+  nw:!!(r&&branchOf(r.key)&&!S.lit[r.key]&&r.r),known:GKEYS.reduce((a,k)=>a+(META.found[k]?1:0),0),cv:S.cv};
+ if(r)S.cats.forEach((k,i)=>{
+  const f=CATS[k].f;if(!f||(i===0&&S.trial==='silence'))return;
+  const b=f(x);if(!b)return;
+  if(b.e){e+=b.e;st.push({k,t:'e',v:b.e})}
+  if(b.m){m+=b.m;st.push({k,t:'m',v:b.m})}
+  if(b.x){m=Math.round(m*b.x*10)/10;st.push({k,t:'x',v:b.x})}
+ });
+ return {e,m,tot:Math.round(e*m),st,base:r?r.ess:0,ch};
+}
+const fm=v=>String(Math.round(v*10)/10).replace('.',',');
+const stTxt=s=>s.t==='x'?'×'+fm(s.v):(s.v>0?'+':'−')+Math.abs(s.v);
+// toutes les réactions possibles avec la main (non scellées)
+function moves(){
+ const h=S.hand,out=[];
+ for(let a=0;a<h.length;a++)for(let b=a+1;b<h.length;b++){
+  const t=(ix)=>{const r=recipe(ix.map(i=>h[i]));if(r.r&&!r.r.pr)out.push({ix,r})};
+  t([a,b]);for(let c=b+1;c<h.length;c++)t([a,b,c]);
+ }
+ return out;
+}
+
+// ---------- rendu ----------
+function cardFace(id){
+ const k=C[id];
+ if(k.img) return `<img src="/alchimiste/assets/${k.img}.webp" alt="">`;
+ return `<img src="/alchimiste/assets/carte-air.webp" alt=""><span class="art" style="background:linear-gradient(${k.bg},#0b0b10)"><i>${k.els.map(e=>`<img src="/alchimiste/assets/d2-${e}.webp" alt="">`).join('')}</i><u>${k.t===1?'Composé':'Avancé'}</u></span>`;
+}
+const glowOf=id=>C[id].g||'rgba(255,240,200,.9)';
+const colOf=id=>C[id].c||'#fff0c0';
+const nameSize=n=>n.length>11?'13px':n.length>8?'15px':'';
+const cardHTML=(h,i)=>`<button class="card${h.sel?' sel':''}${h.b!=null?' brew':''}${isHot(h)?' hot':''}${h.fresh&&!RM.matches?(h.b!=null?' forge':' draw'):''}" style="--g:${glowOf(h.c)}" data-i="${i}" aria-pressed="${h.sel}" aria-label="Carte ${C[h.c].n}">${cardFace(h.c)}<b style="color:${colOf(h.c)};font-size:${S&&S.hand.length>4?(C[h.c].n.length>9?'11px':C[h.c].n.length>7?'13px':'16px'):nameSize(C[h.c].n)}">${C[h.c].n}</b>${isHot(h)?'<u class="ht">Chaude</u>':''}</button>`;
+const dieHTML=(d,i)=>{
+ const inner=d.v>=1&&d.v<=6?`<span class="pips">${[...Array(9)].map((_,k)=>`<i class="${PIPS[d.v].includes(k)?'p':''}"></i>`).join('')}</span>`:`<span class="num">${d.v}</span>`;
+ const tag=d.k!=='os'?`<span class="tag">${DK[d.k].n.replace('Dé ','')}</span>`:'';
+ return `<button class="die k-${d.k}${d.sel?' sel':''}" data-i="${i}" aria-pressed="${d.sel}" aria-label="${d.k==='os'?'Dé':DK[d.k].n} ${d.v}${d.sel?', à relancer':''}"${S&&S.trial==='gel'&&i===0?' data-gel="1"':''}><span class="face"></span>${inner}${tag}</button>`;
+};
+function render(rolled){
+ const fin=isFinal(),cmd=isCmd();
+ $('lvlTxt').innerHTML=fin?'Le Grand Œuvre':cmd?'Commande '+DU(BR[S.cmdBranch].p)+C[BR[S.cmdBranch].p].n:S.trial?'<span style="color:#ff8a7a">Niveau '+S.lvl+' · Épreuve</span>':'Niveau '+S.lvl;
+ $('goldTxt').textContent=S.gold;
+ $('hand').innerHTML=S.hand.map(cardHTML).join('');
+ const n=S.hand.length;$('hand').style.setProperty('--cw',n>6?'52px':n>5?'58px':n>4?'70px':'71px');$('hand').style.gap=n>6?'2px':n>4?'4px':'10px';
+ S.hand.forEach(h=>h.fresh=false);
+ $('dice').innerHTML=S.dice.map(dieHTML).join('');
+ $('dice').style.gap=S.dice.length>4?'8px':'14px';
+ if(rolled&&!RM.matches) animRoll(S.dice.map((_,i)=>i));
+ const slots=S.cats.map((c,i)=>`<button class="cat${i===0&&S.trial==='silence'?' mute':''}" data-c="${c}" aria-label="${CATS[c].n} : ${CATS[c].d}">${catImg(c)}<span style="color:${CATS[c].c}">${CATS[c].b||(CATS[c].g?'+'+(S.cv[c]||0):'')}</span></button>`);
+ while(slots.length<5) slots.push('<div class="cat slot" aria-hidden="true"></div>');
+ $('cats').innerHTML=slots.join('');
+ $('boss').textContent=S.cmd?(fin?'Forge la Pierre philosophale':'Le mage exige une fusion parfaite'):S.trial?TR[S.trial].d:'';
+ $('shelf').style.display=shelfOn()?'':'none';$('rack').classList.toggle('none',!S.cats.length&&!shelfOn());
+ $('shelf').innerHTML=S.shelf.map((h,i)=>`<button class="sf${h?' full':''}" data-h="${i}" aria-label="${h?'Reprendre '+C[h.c].n:'Place libre : confier une carte au chat'}">${h?cardFace(h.c)+'<b>'+C[h.c].n+'</b>':''}</button>`).join('');
+ $('goals').innerHTML=BKEYS.map(b=>{const k=litCount(b),ok=S.prin[b],rd=ready(b),c=BR[b].col;return `<span class="goal${ok?' ok':rd?' rdy':''}" style="${ok||rd?'':'border-color:'+c+'55'}"><img src="/alchimiste/assets/carte-${BR[b].p}.webp" alt="" style="opacity:${ok?1:.6};border-color:${ok?'#ffe070':rd?'#ff6a5a':c}"><span><b style="color:${ok?'#ffe070':'#e2e2e8'}">${C[BR[b].p].n}</b>${ok?'<small style="color:#ffe070">Obtenu</small>':rd?'<small style="color:#ff8a7a">Prêt !</small>':`<i class="gb" role="img" aria-label="${k} recettes sur ${NB}"><u style="width:${100*k/NB}%;background:${c};box-shadow:0 0 6px ${c}"></u></i>`}</span></span>`}).join('');
+ $('eyeGlow').style.background=S.cmd||S.trial?'radial-gradient(ellipse,rgba(255,90,70,.6) 0%,rgba(255,60,40,0) 70%)':'radial-gradient(ellipse,rgba(255,220,150,.45) 0%,rgba(255,200,120,0) 70%)';
+ $('nReroll').textContent=S.rerolls;$('nHands').textContent=S.hands+(S.hands>1?' restantes':' restante');$('nDisc').textContent=S.discs;
+ preview();tutoShow();armHint();hintCards();save();
+}
+function drawBar(add){
+ if(S.cmd){$('bEnd').style.display='none';$('bar').classList.remove('done');const c=combo(),r=recipe(),v=evalScore(r&&r.key===S.cmd?r:null,c).m,need=needMult();$('barF').style.width=Math.min(100,100*v/need)+'%';$('barG').style.width='0';$('score').textContent='×'+fm(v);$('seuil').textContent=' / ×'+need+' exigé';$('bar').classList.toggle('win',v>=need);return}
+ const s=seuil();$('barF').style.width=Math.min(100,100*S.score/s)+'%';$('barG').style.width=Math.min(100,100*(S.score+(add||0))/s)+'%';
+ const rd=!S.onb&&S.phase==='play'&&reached();$('bEnd').style.display=rd?'':'none';if(rd)$('bEnd').innerHTML='Encaisser <i class="or"></i>+'+S.hands*2;$('bar').classList.toggle('done',rd);
+ $('score').textContent=S.score;$('seuil').textContent=' / '+s;$('bar').classList.toggle('win',S.score+(add||0)>=s);
+}
+function preview(){
+ const r=recipe(),c=combo(),v=evalScore(r,c),play=S.phase==='play';
+ const isNewR=r&&r.r&&r.r.vis&&!META.found[r.key]&&!r.solo;
+ $('ess').textContent=v.e;$('mult').textContent=fm(v.m);$('tot').textContent=v.tot;
+ [['ess',v.e],['mult',v.m],['tot',v.tot]].forEach(([i,x])=>{const l=fm(x).length;$(i).style.fontSize=l>5?'26px':l>4?'32px':''});
+ const mv=play&&!r&&!S.cmd&&!S.onb?moves().length:1;
+ $('recName').innerHTML=r?(isNewR?'<span style="color:#ffd77a">??? inconnue</span>':r.name)+(r.sealed?' <span style="color:#ff8a7a">· étape d’avant manquante</span>':'')+(v.ch?` <span class="chn">Chaîne ×${v.ch+1}</span>`:''):mv?'':'<span style="color:#ff8a7a">Rien à combiner'+(S.discs>0?' : défausse':'')+'</span>';
+ $('comboName').className=c.name==='Rien'?'nul':'';$('comboName').innerHTML=c.name==='Rien'?(S.trial==='orgueil'?'Les paires ne comptent pas':'Aucune combinaison'):c.name+' ×'+c.m;
+ const act=new Set(v.st.map(s=>s.k));
+ document.querySelectorAll('#cats .cat[data-c]').forEach(e=>e.classList.toggle('act',act.has(e.dataset.c)));
+ const win=!S.cmd&&r&&!S.ov&&S.score+v.tot>=seuil(),nsel=selCards().length;
+ $('bFuse').disabled=!r||!play||(!!guideT()&&r.key!==guideT())||(!!S.cmd&&r.key!==S.cmd);
+ $('bFuse').classList.toggle('win',!!win||(!!S.cmd&&r&&r.key===S.cmd&&v.m>=needMult()));
+ $('shelf').classList.toggle('rdy',nsel===1);
+ const ds=S.dice.filter(d=>d.sel),free=ds.length===1&&ds[0].k==='vif';
+ $('bReroll').disabled=!play||(S.rerolls<=0&&!S.dice.some(d=>d.k==='vif'));$('bReroll').classList.toggle('rdy',ds.length>0&&(S.rerolls>0||free));
+ $('bDisc').disabled=!play||S.discs<=0||!!guideT()||!!S.cmd;$('bDisc').classList.toggle('rdy',nsel>0&&S.discs>0&&!guideT()&&!S.cmd);
+ // cartes qui réagissent (recettes déjà découvertes seulement)
+ const ch=$('hand').children,mate=new Set();
+ if(play&&nsel&&nsel<3&&!guideT()&&!S.cmd){const si=S.hand.map((h,i)=>h.sel?i:-1).filter(i=>i>=0);moves().forEach(m=>{if(META.found[m.r.key]&&si.every(i=>m.ix.includes(i)))m.ix.forEach(i=>{if(!S.hand[i].sel)mate.add(i)})})}
+ [...ch].forEach((e,i)=>e.classList.toggle('mate',mate.has(i)));
+ let b='';
+ if(S.cmd) b=`${S.cmd.split('+').map(q=>C[q].n).join(' + ')}<small>${r&&r.key===S.cmd?(v.m>=needMult()?'Le mage acceptera':'Relance tes dés : il faut ×'+needMult()):'Sélectionne ces cartes'}</small>`;
+ $('banner').innerHTML=b;$('boss').style.display=b?'none':'';
+ drawBar(r?v.tot:0);
+}
+function animRoll(idx){const n=$('dice').children;idx.forEach(i=>{const e=n[i];if(!e)return;e.classList.remove('roll');void e.offsetWidth;e.classList.add('roll')})}
+let tt;
+function toast(t,ms){const e=$('toast');e.innerHTML=NBS(t);e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),ms||1700)}
+function countUp(el,from,to){
+ if(RM.matches){el.textContent=to;return}
+ const t0=performance.now();const st=t=>{const p=Math.min(1,(t-t0)/500);el.textContent=Math.round(from+(to-from)*p);if(p<1)requestAnimationFrame(st)};requestAnimationFrame(st);
+}
+function tutoShow(){
+ const b=$('bubble');
+ const gOn=updGuide();clearTimeout(gdT);gdT=setTimeout(updGuide,480);
+ if(S.tuto<0||S.phase!=='play'||S.cmd||gOn||S.tuto<=3||S.onb){b.classList.remove('on');$('banner').style.visibility='';return}
+ b.innerHTML=TUTO[S.tuto]+(S.tuto===TUTO.length-1?'<small>Touche pour fermer</small>':'');b.classList.add('on');$('banner').style.visibility='hidden';
+}
+function tutoNext(at){if(S.tuto!==at)return;S.tuto++;if(S.tuto>=TUTO.length){S.tuto=-1;META.tuto=true;saveMeta()}tutoShow()}
+
+// ---------- actions ----------
+function pickCard(i){
+ if(S.phase!=='play') return;
+ const h=S.hand[i],mx=isFinal()?4:3;
+ if(!h.sel&&selCards().length>=mx){toast(mx+' cartes au plus');return}
+ h.sel=!h.sel;snd(h.sel?'pick':'drop');$('hand').children[i].outerHTML=cardHTML(h,i);preview();
+ armHint();hintCards();tutoShow();
+}
+function pickDie(i){
+ if(S.phase!=='play') return;
+ const d=S.dice[i];
+ if(d.k==='jumeau'){toast('Le dé jumeau copie son voisin');return}
+ if(i===0&&S.trial==='gel'){toast('Ce dé est gelé');return}
+ d.sel=!d.sel;snd('pick');$('dice').children[i].outerHTML=dieHTML(d,i);preview();tutoShow();
+}
+function reroll(){
+ if(S.phase!=='play') return;
+ const idx=S.dice.map((d,i)=>d.sel?i:-1).filter(i=>i>=0);
+ if(!idx.length){toast('Touche les dés à relancer');return}
+ const free=idx.length===1&&S.dice[idx[0]].k==='vif';
+ if(S.rerolls<=0&&!free){toast('Plus de relance');return}
+ if(!free){S.rerolls--;S.rolled=true}
+ snd('roll');
+ idx.forEach(i=>{S.dice[i].v=rollDie(S.dice[i].k);S.dice[i].sel=false});syncTwins();
+ $('dice').innerHTML=S.dice.map(dieHTML).join('');if(!RM.matches)animRoll(idx);
+ $('nReroll').textContent=S.rerolls;preview();
+ if(S.tuto===1)S.tRR=true;
+ tutoShow();save();
+}
+// le chat garde 2 cartes, d'un niveau à l'autre
+const shelfOn=()=>!S.onb&&!S.cmd;
+function shelfTap(i){
+ if(S.phase!=='play'||!shelfOn())return;
+ const h=S.shelf[i],cs=selCards();
+ if(h&&cs.length!==1){S.shelf[i]=null;h.sel=true;h.fresh=true;if(selCards().length>=3)h.sel=false;S.hand.push(h);snd('pick');render(false);return}
+ if(cs.length!==1){toast('Choisis une seule carte, puis touche le chat :<br>il la garde pour plus tard',2200);return}
+ const c=cs[0];c.sel=false;S.hand=S.hand.filter(x=>x!==c);
+ if(h){h.sel=false;h.fresh=true;S.hand.push(h)}
+ S.shelf[i]=c;META.tips=META.tips||{};META.tips.shelf=1;saveMeta();snd('drop');render(false);
+}
+function discard(){
+ if(S.phase!=='play'||S.cmd||guideT()) return;
+ const cs=selCards();
+ if(!cs.length){toast('Touche les cartes à défausser');return}
+ if(S.discs<=0){toast('Plus de défausse');return}
+ S.discs--;snd('drop');META.tips=META.tips||{};META.tips.disc=1;saveMeta();
+ cs.forEach(h=>{if(h.b==null)S.disc.push(h.c)});
+ S.hand=S.hand.filter(h=>!h.sel);drawUp();render(false);
+}
+function fuse(){
+ if(S.phase!=='play') return;
+ const r=recipe(); if(!r||(S.cmd&&r.key!==S.cmd)||(guideT()&&r.key!==guideT())) return;
+ const c=combo(),v=evalScore(r,c),tot=v.tot;
+ const isNew=r.r&&r.r.vis&&!META.found[r.key];
+ if(r.r&&r.r.vis){META.found[r.key]=1;saveMeta()}
+ const out=r.r&&!r.solo&&r.r.out?r.r.out:null;
+ const firstMade=out&&!C[out].rec&&!S.runFound[out];if(out)S.runFound[out]=1;
+ S.hands--;S.fn++;S.chain=v.ch;
+ if(v.ch){META.tips=META.tips||{};META.tips.chain=1;if(S.cats.includes('ouroboros'))S.cv.ouroboros=(S.cv.ouroboros||0)+1}
+ if(r.els.has('feu')&&r.r&&S.cats.includes('salamandre'))S.cv.salamandre=(S.cv.salamandre||0)+4;
+ const pend=[];
+ if(out&&!(META.cards&&META.cards[out])){own(out);
+  pend.push({card:out,k:'Nouvelle carte !',n:C[out].n,d:C[out].rec?'Une recette rare, hors de l’arbre.':'Elle rejoint ta collection, et elle reste dans ta main pour ce niveau.'})}
+ const flush=()=>pend.forEach(reveal);
+ let lit='';
+ const br=r.r&&branchOf(r.key);
+ if(br&&!S.lit[r.key]){S.lit[r.key]=1;S.newLit.push(r.key);S.litGold=(S.litGold||0)+1;lit='<br><span style="color:'+BR[br].col+'">Arbre '+litCount(br)+'/'+NB+' · +1 or'+(litCount(br)===NB&&!S.prin[br]?'<br>Commande '+DU(BR[br].p)+C[BR[br].p].n+' ouverte !':'')+'</span>'}
+ else if(firstMade&&!lit){S.litGold=(S.litGold||0)+1;lit='<br><span style="color:#7fd6c2">Ingrédient rare · +1 or</span>'}
+ if(guideT()){S.tuto++;
+  if(S.tuto===4){S.tuto=5;S.kinds.push('os');META.unl.de3=1;META.tuto=true;saveMeta();
+   pend.push({die:'os',k:'Nouveau dé !',n:'Un 3ᵉ dé',d:'Tutoriel terminé ! Tu commences désormais chaque quête avec 3 dés : vise le brelan (×4) et la suite (×3).'})}}
+ S.phase='anim';$('bFuse').disabled=true;$('bReroll').disabled=true;$('bDisc').disabled=true;clearTimeout(hT);$('guide').classList.remove('on');
+ if(S.cmd){
+  const okC=v.m>=needMult();
+  scoreAnim(r,c,v,()=>{
+   if(okC){snd('win');S.hand=S.hand.filter(h=>!h.sel);toast(r.name+' : le mage accepte',1600);S.phase='wait';render(false);later(()=>whenFree(cmdWon),1100);return}
+   snd('fail');toast('Trop faible : il faut ×'+needMult(),1700);S.phase='play';
+   if(S.hands<=0){loseOrSave();return}
+   rollAll();render(true);
+  });
+  return;
+ }
+ scoreAnim(r,c,v,()=>{
+  S.score+=tot;S.best=Math.max(S.best||0,tot);
+  toast((isNew&&!r.solo?'Nouvelle recette !<br>':'')+(r.sealed?'<span style="color:#ff8a7a">Recette scellée</span>':r.name)+'<br>+'+tot+lit,lit?2100:1300);
+  S.hand.filter(h=>h.sel&&h.b==null).forEach(h=>S.disc.push(h.c));S.hand=S.hand.filter(h=>!h.sel);
+  if(out&&!C[out].rec){S.hand.unshift({c:out,id:++uid,sel:false,fresh:true,b:S.fn})}
+  S.phase='play';drawUp();ensureHand();rollAll();render(true);
+  flush();
+  if(reached()){
+   if(!S.ov){S.ov=true;snd('win');shake(2)}
+   if(S.hands<=0||S.onb){S.phase='wait';preview();later(()=>whenFree(levelWon),900)}
+  }
+  else if(S.hands<=0) whenFree(loseOrSave);
+ });
+}
+// ---------- score à la Balatro ----------
+const SPD=()=>META.fast?.5:1;
+const later=(f,ms)=>setTimeout(f,ms*SPD());
+function comboIdx(c){
+ if(c.name==='Rien')return [];
+ const v=S.dice.map(d=>d.v),cnt={};S.dice.forEach(d=>{cnt[d.v]=(cnt[d.v]||0)+(d.k==='or'?2:1)});
+ if(/uite/.test(c.name)){
+  const u=[...new Set(v)].sort((a,b)=>a-b);let best=[u[0]],cur=[u[0]];
+  for(let i=1;i<u.length;i++){if(u[i]===u[i-1]+1)cur.push(u[i]);else cur=[u[i]];if(cur.length>best.length)best=cur.slice()}
+  return best.map(x=>v.indexOf(x));
+ }
+ return v.map((x,i)=>cnt[x]>=2?i:-1).filter(i=>i>=0);
+}
+function floatOn(el,txt,col){if(!el)return;const f=document.createElement('span');f.className='fl';f.style.color=col;f.textContent=txt;el.appendChild(f);setTimeout(()=>f.remove(),950)}
+function popEl(el){if(!el)return;el.classList.remove('sc-pop');void el.offsetWidth;el.classList.add('sc-pop')}
+function bumpN(id,v){const e=$(id);e.textContent=fm(v);e.classList.remove('bump');void e.offsetWidth;e.classList.add('bump')}
+function shake(k){if(RM.matches)return;const e=$('stage');e.style.setProperty('--sk',k*3+'px');e.classList.remove('shake');void e.offsetWidth;e.classList.add('shake')}
+function scoreAnim(r,c,v,done){
+ const prev=S.score;
+ if(RM.matches){$('ess').textContent=v.e;$('mult').textContent=fm(v.m);$('tot').textContent=v.tot;later(done,300);return}
+ const cards=[...$('hand').children].filter((e,i)=>S.hand[i]&&S.hand[i].sel),n=cards.length;
+ let acc=0,m=c.m,t=0,p=0;const at=(d,f)=>{t+=d;later(f,t)},tick=()=>snd('tick',p++);
+ $('ess').textContent=0;$('mult').textContent=1;$('tot').textContent=0;
+ cards.forEach((el,i)=>at(i?210:80,()=>{const add=i<n-1?Math.round(v.base/n):v.base-acc;acc+=add;popEl(el);floatOn(el,'+'+add,'#7fd6c2');bumpN('ess',acc);tick()}));
+ const di=comboIdx(c),dEls=$('dice').children;
+ di.forEach(i=>at(130,()=>{popEl(dEls[i]);tick()}));
+ at(di.length?140:110,()=>{bumpN('mult',c.m);if(c.m>1)stamp(c.name+' ×'+c.m)});
+ v.st.forEach(s=>at(240,()=>{
+  const el=s.k==='chain'?$('mult').parentNode:s.k==='trial'?$('ess').parentNode:document.querySelector('#cats .cat[data-c="'+s.k+'"]');
+  const col=s.t==='e'?'#7fd6c2':s.t==='x'?'#ff6a5a':'#f08a7a';
+  if(s.t==='e'){acc+=s.v;bumpN('ess',acc)}else if(s.t==='m'){m+=s.v;bumpN('mult',m)}else{m=Math.round(m*s.v*10)/10;bumpN('mult',m);shake(1)}
+  if(s.k==='chain')stamp('Réaction en chaîne !');
+  popEl(el);floatOn(el,stTxt(s),col);tick();
+ }));
+ at(230,()=>{bumpN('tot',v.tot);$('tot').style.fontSize=String(v.tot).length>4?'32px':'';snd('boom');const big=S.cmd?1:v.tot/Math.max(1,seuil());shake(big>.6?2:big>.25?1:.4);
+  if(!S.cmd){const s=seuil();$('barF').style.width=Math.min(100,100*(prev+v.tot)/s)+'%';countUp($('score'),prev,prev+v.tot)}});
+ at(430,done);
+}
+// ---------- sons (synthèse, aucun fichier) ----------
+let AC=null;
+function snd(k,i){
+ if(META.mute)return;
+ try{
+  AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();
+  const t0=AC.currentTime,note=(f,d,ty,g,at=0,to)=>{const o=AC.createOscillator(),a=AC.createGain();o.type=ty;o.frequency.setValueAtTime(f,t0+at);if(to)o.frequency.exponentialRampToValueAtTime(to,t0+at+d);a.gain.setValueAtTime(g,t0+at);a.gain.exponentialRampToValueAtTime(.0001,t0+at+d);o.connect(a).connect(AC.destination);o.start(t0+at);o.stop(t0+at+d+.02)};
+  const sc=[0,3,5,7,10],pen=n=>220*Math.pow(2,(sc[n%5]+12*Math.floor(n/5))/12);
+  if(k==='pick')note(520,.05,'square',.035);
+  else if(k==='drop')note(300,.06,'square',.035,0,180);
+  else if(k==='roll')[0,.05,.1,.16].forEach((d,j)=>note(170+j*35,.04,'square',.045,d));
+  else if(k==='tick')note(pen(Math.min(14,(i||0)+3)),.12,'triangle',.11);
+  else if(k==='boom'){note(130,.3,'sawtooth',.1,0,45);note(660,.18,'triangle',.08)}
+  else if(k==='coin'){note(880,.07,'square',.04);note(1320,.12,'square',.04,.07)}
+  else if(k==='win')[0,2,4,7].forEach((n,j)=>note(pen(n+3),.22,'triangle',.1,j*.09));
+  else if(k==='card')[0,1,2,4,5].forEach((n,j)=>note(pen(n+5),.28,'triangle',.08,j*.07));
+  else if(k==='fail'){note(200,.35,'sawtooth',.08,0,90)}
+  else if(k==='trial'){note(98,.6,'sawtooth',.08,0,82);note(147,.6,'sawtooth',.05,.05,139)}
+ }catch(e){}
+}
+// ---------- pointeur du tutoriel ----------
+const HANDPX=['.....##.........','....#oo#........','....#oo#........','....#oo#........','....#oo###......','....#oo#oo###...','....#oo#oo#oo##.','.##.#oooooooo#o#','#oo##oooooooooo#','#ooo#oooooooooo#','.#oooooooooooo#.','..#ooooooooooo#.','..#oooooooooo#..','...#ooooooooo#..','....#oooooooo#..','....##########..'];
+$('gdP').innerHTML=HANDPX.map((r,y)=>[...r].map((c,x)=>c==='.'?'':`<rect x="${x}" y="${15-y}" width="1" height="1" fill="${c==='#'?'#000':'#fff'}"/>`).join('')).join('');
+const C_=(id,t)=>`<b style="color:${C[id].c||colOf(id)}">${t||C[id].n}</b>`;
+function guideStep(){
+ if(!S||S.phase!=='play'||S.cmd)return null;
+ const g=guideT();
+ if(g){
+  const need=TG[S.tuto].need.slice(),sel=selCards().map(h=>h.c);
+  sel.forEach(c=>{const j=need.indexOf(c);if(j>=0)need.splice(j,1)});
+  const r=recipe(),ds=S.dice.some(d=>d.sel);
+  if(S.tuto===1&&!S.tRR&&S.rerolls>0&&!sel.length&&combo().m<2){
+   if(!ds)return {el:$('dice').children[0],t:`Tes 2 dés donnent le <b style="color:#f08a7a">Mult</b>. Pas de paire ? Touche un dé pour le marquer…`};
+   return {el:$('bReroll'),t:'… puis Relancer pour viser une paire (×2).'};
+  }
+  if(!need.length&&r&&r.key===g){const c=combo();return {el:$('bFuse'),t:S.tuto===0?`Tes 2 dés donnent le <b style="color:#f08a7a">Mult</b> : ${c.m>1?'tu as une paire, ×2 !':'une paire double tes points.'} Fusionne !`:c.m>1?`${c.name} : <b style="color:#f08a7a">×${c.m}</b> ! Fusionne !`:'Fusionne !'}}
+  if(!need.length)return null;
+  const i=S.hand.findIndex(h=>h.c===need[0]&&!h.sel);if(i<0)return null;
+  const first=sel.length===0,id=need[0];
+  const T=[[`Touche le ${C_('feu')}.`,`Puis la ${C_('terre')}.`],[`Voici l’${C_('eau')} ! Touche-la.`,`Avec le ${C_('feu')}.`],[`Voici l’${C_('air')} ! Touche-le.`,`Avec le ${C_('feu')}.`],[`Essaie l’${C_('eau')}…`,`… avec la ${C_('terre')}.`]][S.tuto];
+  return {el:$('hand').children[i],t:first?T[0]:T[1]};
+ }
+ if(S.onb||S.tuto>=0)return null;
+ const tp=META.tips||{};
+ if(!tp.chain){
+  const hi=S.hand.findIndex(isHot);
+  if(hi>=0){
+   const mv=moves().filter(m=>m.ix.includes(hi)&&m.ix.length===2).sort((a,b)=>b.r.ess-a.r.ess)[0];
+   if(mv){const o=mv.ix.find(x=>x!==hi),r=recipe();
+    if(r&&r.hot)return {el:$('bFuse'),t:'Réaction en chaîne : <b style="color:#f08a7a">+2 Mult</b>. Fusionne !'};
+    if(selCards().length&&!S.hand[hi].sel)return null;
+    if(!S.hand[hi].sel)return {el:$('hand').children[hi],t:'Ta carte est encore <b style="color:#ff9a4a">chaude</b> : refusionne-la tout de suite !'};
+    if(selCards().length===1)return {el:$('hand').children[o],t:'Avec celle-ci…'};
+   }
+  }
+ }
+ if(!tp.disc&&S.discs>0&&!reached()&&!moves().length){
+  if(!selCards().length)return {el:$('hand').children[S.hand.length-1],t:'Rien ne se combine. Touche les cartes dont tu ne veux pas…'};
+  return {el:$('bDisc'),t:'… et défausse-les pour en piocher d’autres.'};
+ }
+ return null;
+}
+let gdT=null;addEventListener('resize',()=>setTimeout(updGuide,50));
+function updGuide(){
+ const g=guideStep(),box=$('guide');
+ if(!g||!g.el){box.classList.remove('on');return false}
+ if(g.noSel&&selCards().length){box.classList.remove('on');return false}
+ const st=$('stage').getBoundingClientRect(),sc=st.width/390,r=g.el.getBoundingClientRect();
+ const cx=(r.left+r.width/2-st.left)/sc,top=(r.top-st.top)/sc;
+ const P=$('gdP'),B=$('gdB');B.innerHTML=NBS(g.t);box.classList.add('on');
+ P.style.left=(cx-30)+'px';P.style.top=(top-58)+'px';
+ const bh=B.offsetHeight,bl=Math.max(10,Math.min(390-260,cx-125)),bt=(r.bottom-st.top)/sc;
+ P.style.scale=g.below?'1 -1':'';if(g.below)P.style.top=bt+'px';
+ B.style.left=bl+'px';B.style.top=(g.below?bt+62:top-64-bh)+'px';
+ return true;
+}
+// ---------- indices du début ----------
+function ensureHand(){
+ if(!guideT())return;const need=TG[S.tuto].need;
+ [...new Set(need)].forEach(id=>{
+  const want=need.filter(x=>x===id).length;
+  while(S.hand.filter(h=>h.c===id).length<want){
+   let arr=S.draw,k=arr.indexOf(id);if(k<0){arr=S.disc;k=arr.indexOf(id)}if(k<0)break;
+   arr.splice(k,1);const card={c:id,id:++uid,sel:false,fresh:true};
+   const j=S.hand.findIndex(h=>!need.includes(h.c));
+   if(j>=0){S.draw.unshift(S.hand[j].c);S.hand[j]=card}else if(S.hand.length<S.handSize)S.hand.push(card);else{S.draw.unshift(id);break}
+  }
+ });
+}
+let hT=null,hintOn=false;
+function armHint(){clearTimeout(hT);hintOn=false;if(S&&S.onb&&S.lvl<=2&&!guideT()&&!S.cmd&&S.phase==='play'&&!selCards().length)hT=setTimeout(()=>{hintOn=true;hintCards()},6000)}
+function hintCards(){
+ const ch=$('hand').children;[...ch].forEach(e=>e.classList.remove('hint'));
+ if(!S||S.phase!=='play'||!S.onb||S.cmd)return;
+ let idx=[];
+ if(guideT()){const sel=selCards().map(h=>h.c),need=TG[S.tuto].need.slice();
+  sel.forEach(c=>{const j=need.indexOf(c);if(j>=0)need.splice(j,1)});
+  need.slice(0,1).forEach(k=>{const i=S.hand.findIndex((h,n)=>h.c===k&&!h.sel&&!idx.includes(n));if(i>=0)idx.push(i)});
+ }
+ else if(hintOn&&!selCards().length){
+  let best=null;
+  for(let a=0;a<S.hand.length;a++)for(let b=a+1;b<S.hand.length;b++){const k=[S.hand[a].c,S.hand[b].c].sort().join('+'),rr=R[k];if(rr&&rr.vis&&(!best||rr.e>best.e))best={e:rr.e,i:[a,b]}}
+  if(best)idx=best.i;
+ }
+ idx.forEach(i=>ch[i]&&ch[i].classList.add('hint'));
+}
+// ---------- fiches (appui long) ----------
+const COMBOS=[['Paire','2 dés identiques',2],['Double paire','2 paires',3],['Suite','3 valeurs qui se suivent',3],['Brelan','3 dés identiques',4],['Petite suite','4 qui se suivent',5],['Full','Brelan + paire',6],['Carré','4 dés identiques',7],['Grande suite','5 qui se suivent',7],['Quinte','5 dés identiques',10]];
+function tipHTML(t){
+ if(t.matches('#hand .card')){
+  const id=S.hand[+t.dataset.i].c,k=C[id],solo=R[id];
+  const known=Object.keys(R).filter(x=>x!==id&&META.found[x]&&x.split('+').includes(id)).slice(0,5);
+  const what=k.t===0?'Combine-le avec d’autres cartes pour découvrir des recettes.':k.t===3?'Un des 4 principes du Grand Œuvre.':'Elle se combine encore avec d’autres cartes.';
+  return `<h3 style="color:${colOf(id)}">${k.n}</h3><span class="k">${['Élément','Carte composée','Carte avancée','Principe'][k.t]}</span><p>${what}${S.hand[+t.dataset.i].b!=null?' Créée à ce niveau : elle disparaît à la fin.':''}</p>${known.length?`<div class="tpl">${known.map(x=>`<span><b style="font-weight:400;color:#fff0c0">${R[x].n}</b><em style="font-style:normal">${x.split('+').map(q=>C[q].n).join(' + ')}</em></span>`).join('')}</div>`:''}<small>Touche pour fermer</small>`;
+ }
+ if(t.matches('#dice .die')){
+  const d=S.dice[+t.dataset.i],c=combo(),dk=d.k==='os'?{n:'Dé en os',d:'Un dé classique, de 1 à 6.'}:DK[d.k];
+  return `<h3>${dk.n}</h3><span class="k">Valeur : ${d.v}</span><p>${dk.d}</p><p>Tes dés forment des combinaisons qui donnent le <b style="color:#f08a7a">Mult</b>.</p><div class="tpl">${COMBOS.map(([n,w,m])=>`<span class="${c.name===n?'on':''}">${n} <small style="font-size:16px">${w}</small><i>×${m+(S.cl[n]||0)}</i></span>`).join('')}</div><small>Touche pour fermer</small>`;
+ }
+ const k=CATS[t.dataset.c];
+ return `<h3 style="color:${k.c}">${k.n}</h3><span class="k">Catalyseur · actif toute la quête</span><p>${k.d}${k.g?' Actuellement <b>+'+(S.cv[t.dataset.c]||0)+'</b>.':''}</p>${S.phase==='shop'?`<button class="ghost" data-sell="${t.dataset.c}">Vendre · +${sellP(t.dataset.c)} or</button>`:''}<small>Touche pour fermer</small>`;
+}
+const NBS=t=>String(t).replace(/ ([:!?;»])/g,'\u00a0$1');
+function openTip(t){$('tipBox').innerHTML=tipHTML(t);$('tip').classList.add('on');if(navigator.vibrate)try{navigator.vibrate(15)}catch(e){}}
+let lpT=null,lpFired=false,lpX=0,lpY=0;
+$('stage').addEventListener('pointerdown',e=>{const t=e.target.closest('#hand .card,#dice .die');lpFired=false;clearTimeout(lpT);if(!t||!S||S.phase==='anim')return;lpX=e.clientX;lpY=e.clientY;lpT=setTimeout(()=>{lpFired=true;openTip(t)},450)});
+$('stage').addEventListener('pointermove',e=>{if(Math.abs(e.clientX-lpX)+Math.abs(e.clientY-lpY)>12)clearTimeout(lpT)});
+['pointerup','pointercancel'].forEach(ev=>$('stage').addEventListener(ev,()=>clearTimeout(lpT)));
+$('stage').addEventListener('contextmenu',e=>{if(e.target.closest('#hand,#dice,#cats'))e.preventDefault()});
+$('tip').addEventListener('click',e=>{const b=e.target.closest('[data-sell]');$('tip').classList.remove('on');if(b)shopSell(b.dataset.sell)});
+// ---------- révélations ----------
+const revQ=[];let revOpen=false,afterRev=null,revT=0;
+function reveal(o){revQ.push(o);if(!revOpen)nextReveal()}
+function nextReveal(){
+ const o=revQ.shift();
+ if(!o){revOpen=false;$('ovReveal').classList.remove('on');revDone();return}
+ revOpen=true;revT=performance.now();snd('card');
+ $('rvK').textContent=o.k;$('rvN').textContent=o.n;$('rvD').innerHTML=o.d;
+ if(o.card){$('rvObj').innerHTML=`<div class="flip"><div><div class="fa"><div class="card" style="--g:${glowOf(o.card)}">${cardFace(o.card)}<b style="color:${colOf(o.card)}">${C[o.card].n}</b></div></div><div class="fb"></div></div></div>`}
+ else{$('rvObj').innerHTML=`<div class="rv-die k-${o.die}"><span class="face"></span><span class="pips">${[...Array(9)].map((_,k)=>`<i class="${PIPS[6].includes(k)?'p':''}"></i>`).join('')}</span></div>`}
+ $('ovReveal').classList.add('on');
+ if(!RM.matches) setTimeout(burst,700);
+}
+function burst(){
+ const box=$('ovReveal');
+ for(let i=0;i<26;i++){const e=document.createElement('i');e.className='spark';const a=Math.random()*Math.PI*2,d=90+Math.random()*120;
+  e.style.cssText=`left:195px;top:42%;--dx:${Math.cos(a)*d}px;--dy:${Math.sin(a)*d}px;background:${['#ffe9a0','#ffb070','#fff'][i%3]}`;
+  box.appendChild(e);setTimeout(()=>e.remove(),1200)}
+}
+function whenFree(f){if(revOpen||revQ.length||swapOpen)afterRev=f;else f()}
+function revDone(){if(S&&S.swapQ&&S.swapQ.length){showSwap();return}if(afterRev){const f=afterRev;afterRev=null;f()}}
+let swapOpen=false;
+function addToDeck(id,now){
+ if(cnt(S.deck,id)>=MAXC(id))return false;
+ if(dSize(S.deck)>=DLIM()){if(!S.swapQ.includes(id)&&!(S.noSwap&&S.noSwap[id]))S.swapQ.push(id);return false}
+ S.deck.push(id);if(now)S.disc.push(id);return true;
+}
+function showSwap(){
+ const id=S.swapQ[0];swapOpen=true;
+ $('swNew').innerHTML=`<div class="card" style="--cw:96px;pointer-events:none">${cardFace(id)}<b style="color:${colOf(id)}">${C[id].n}</b></div>`;
+ $('swTxt').innerHTML=`Ton paquet a ${DLIM()} cartes. Touche une carte à remplacer par <b>${C[id].n}</b>.`;
+ const u=[...new Set(S.deck.filter(x=>C[x].t<3))].sort((a,b)=>C[a].t-C[b].t);
+ const okOut=x=>x!==id&&canRmEl(S.deck,x);
+ $('swList').innerHTML=u.map(x=>`<button class="cc${okOut(x)?'':' lock'}" data-x="${x}" ${okOut(x)?'':'disabled'} aria-label="Remplacer ${C[x].n}"><div style="position:relative"><div class="card" style="--cw:74px">${cardFace(x)}<b style="color:${colOf(x)}">${C[x].n}</b></div><span class="cnt">×${cnt(S.deck,x)}</span></div></button>`).join('');
+ $('ovSwap').classList.add('on');
+}
+function endSwap(out){
+ const id=S.swapQ.shift();
+ if(!out){S.noSwap=S.noSwap||{};S.noSwap[id]=1}
+ if(out){
+  S.deck.splice(S.deck.indexOf(out),1);
+  for(const a of [S.draw,S.disc]){const k=a.indexOf(out);if(k>=0){a.splice(k,1);break}}
+  S.deck.push(id);if(S.phase==='play')S.disc.push(id);
+  toast(C[out].n+' remplacée par '+C[id].n,1800);
+ }
+ $('ovSwap').classList.remove('on');swapOpen=false;save();render(false);
+ if(S.swapQ.length){showSwap();return}
+ if(afterRev){const f=afterRev;afterRev=null;f()}
+}
+// ---------- écran du paquet ----------
+let DK_D=null,dkStart=false;
+function showDeck(start){
+ dkStart=start;DK_D=startDeck();$('bDkGo').textContent='Commencer';$('bDkGo').style.display=start?'':'none';$('bDkBack2').style.display=start?'flex':'none';$('ovDeck').classList.toggle('modal',!!start);drawDeck();$('ovDeck').classList.add('on');
+}
+function drawDeck(){
+ const d=DK_D,L=DLIM(),n=d.length,ok=elOk(d);
+ $('dkN').textContent=n+' / '+L+' cartes';$('dkN').className='dk-n'+(!ok?' bad':n===L?' full':'');
+ $('dkRule').innerHTML=!ok?'<span style="color:#ff8a7a">Il faut au moins 2 de chaque élément</span>':'2 à 3 par élément, 2 max par autre carte';
+ const ids=Object.keys(C).filter(pickable);
+ $('dkList').innerHTML=[0,1,2].map(t=>{const g=ids.filter(id=>C[id].t===t);if(!g.length)return '';
+  return `<h3>${TIERN[t]}</h3><div class="cg">${g.map(id=>{const c=cnt(d,id),can=c<MAXC(id)&&n<L,low=c===0||!canRmEl(d,id);
+   return `<div class="cc${c?'':' off'}"><button style="position:relative;display:block" data-add="${id}" ${can?'':'aria-disabled="true"'} aria-label="Ajouter ${C[id].n}"><div class="card" style="--cw:74px">${cardFace(id)}<b style="color:${colOf(id)}">${C[id].n}</b></div></button><div class="dk-c"><button data-rm="${id}" ${low?'disabled':''} aria-label="Retirer ${C[id].n}">−</button><span>${c}/${MAXC(id)}</span><button data-add="${id}" ${can?'':'disabled'} aria-label="Ajouter ${C[id].n}">+</button></div></div>`}).join('')}</div>`}).join('');
+ $('bDkGo').disabled=!ok;
+ if(deckOk(d)){META.deck=d.slice();saveMeta()}
+}
+function dkAdd(id){const d=DK_D;if(cnt(d,id)>=MAXC(id)){toast(MAXC(id)+' '+C[id].n+' au plus',1400);return}if(d.length>=DLIM()){toast('Paquet plein',1200);return}d.push(id);d.sort((a,b)=>C[a].t-C[b].t);drawDeck()}
+function dkRm(id){const d=DK_D,k=d.indexOf(id);if(k<0)return;if(!canRmEl(d,id))return;d.splice(k,1);drawDeck()}
+function stamp(t){const e=$('stamp');e.textContent=t;e.classList.remove('on');void e.offsetWidth;e.classList.add('on')}
+
+function loseOrSave(){
+ if(S.vies){S.vies=false;S.hands=1;S.maxHands++;toast('Le chat noir t’offre une fusion de secours',2200);if(S.cmd)rollAll();render(true);return}
+ S.phase='wait';preview();snd('fail');later(gameOver,900);
+}
+function cashIn(){if(S.phase!=='play'||S.cmd||!reached())return;S.phase='wait';levelWon()}
+function levelWon(){
+ S.phase='wait';
+ // le chat ramasse les cartes créées encore utiles
+ S.kept=[];S.hand.filter(h=>h.b!=null&&useful(h.c)).sort((a,b)=>C[b.c].t-C[a.c].t).forEach(h=>{const i=S.shelf.findIndex(x=>!x);if(i>=0&&!S.onb&&!S.shelf.some(x=>x&&x.c===h.c)){h.sel=false;S.shelf[i]=h;S.kept.push(C[h.c].n)}});
+ gain(S.trial?3:1);S.serie++;S.fails=0;
+ const g=[['Niveau',4]];
+ if(S.hands&&!S.onb)g.push([S.hands+' fusion'+(S.hands>1?'s':''),S.hands*2]);
+ if(S.litGold)g.push(['Arbre',S.litGold]);
+ if(S.trial)g.push(['Épreuve',4]);
+ if(S.serie>=3)g.push(['Série de '+S.serie,Math.min(3,Math.floor(S.serie/3))]);
+ if(S.cats.includes('bourse'))g.push(['Bourse',3]);
+ const it=Math.min(3,Math.floor(S.gold/5));if(it)g.push(['Intérêts',it]);
+ if(S.onb&&S.lvl===1){S.gold+=6;S.litGold=0;startLevel();toast('Niveau 1 réussi !<br><span style="font-size:20px">+6 or</span>',1600);return}
+ openShop('Niveau '+S.lvl+' réussi',g);
+}
+function cmdWon(){
+ S.fails=0;
+ if(isFinal()){gain(10);S.won=true;META.asc=Math.max(META.asc||0,(S.asc||0)+1);saveMeta();S.phase='tree';showTree(true);return}
+ gain(3);
+ const b=S.cmdBranch,pr=BR[b].p;
+ S.prin[b]=true;S.deck.push(pr);own(pr);S.newLit.push(pr);S.pack=makePack();
+ reveal({card:pr,k:'Principe obtenu !',n:C[pr].n,d:'Un pas de plus vers la Pierre philosophale.'});
+ S.phase='tree';showTree(true);
+}
+function gain(n){S.earned+=n;META.shards+=n;saveMeta()}
+function gameOver(){S.phase='over';S.fails=(S.fails||0)+1;S.serie=0;showEnd()}
+function finish(){S.phase='win';showEnd()}
+function showEnd(){
+ META.best=Math.max(META.best,S.lvl);saveMeta();save();
+ const win=S.phase==='win';
+ $('endTitle').textContent=win?'Tu es libre !':'Le mage ricane…';
+ $('ovEnd').classList.toggle('lose',!win);
+ const old=Math.max(S.score+1,Math.round(seuilAt(S.nl,S.trial)*Math.pow(.85,Math.max(0,S.fails-1))/10)*10);
+ $('endText').innerHTML=win?'Tu as forgé la <b>Pierre philosophale</b> au niveau '+S.lvl+'.<br>Meilleure fusion : <b>'+S.best+'</b><br>Le <b>Cercle '+((S.asc||0)+2)+'</b> est ouvert.'
+  :(S.cmd?'Le mage refuse ta potion.<br>Il n’exige plus que <b>×'+needMult()+'</b>.':'<span class="pf"><span class="pfb"><i style="width:'+Math.min(98,100*S.score/old)+'%"></i></span><span><b>'+S.score+'</b> sur '+old+'</span></span><br>Le mage baisse le seuil à <b>'+seuil()+'</b>.')+'<br>Tout ce que tu as gagné est conservé.';
+ $('endShards').innerHTML=SH(META.shards);
+ $('bRestart').textContent=win?'Nouvelle quête':'Réessayer';
+ $('ovEnd').classList.add('on');
+}
+function retry(){
+ $('ovEnd').classList.remove('on');
+ if(S.phase==='win'){newRun();return}
+ S.lvl--;if(!S.cmd)S.nl--;
+ startLevel();
+}
+function closeTree(){
+ $('ovGrim').classList.remove('on');$('ovGrim').classList.remove('modal');
+ if(S.phase!=='tree') return;
+ S.newLit=[];
+ if(S.won){S.phase='win';finish();return}
+ if(S.pack){S.phase='shop';showPack();return}
+ openShop('Commande réussie',[['Commande',6]]);
+}
+
+// ---------- échoppe entre deux niveaux ----------
+const TRAITS=['Paire','Suite','Brelan','Double paire','Petite suite','Full','Carré','Grande suite'];
+const TIERS=[[1,'composées'],[2,'avancées']];
+function comboOpen(){const n=S.kinds.length+S.kinds.filter(k=>k==='or').length;return TRAITS.filter(t=>({Paire:2,Suite:3,Brelan:3,'Double paire':4,'Petite suite':4,Carré:4,Full:5,'Grande suite':5}[t]<=n))}
+function rollItems(){
+ const cats=shuffle(Object.keys(CATS).filter(k=>!S.cats.includes(k))).filter(k=>CATS[k].p<=(S.lvl<4?6:9)).slice(0,2).map(k=>({t:'cat',k,p:CATS[k].p}));
+ const pool=[];
+ comboOpen().forEach(k=>pool.push({t:'cl',k,p:4+2*(S.cl[k]||0)}));
+ TIERS.forEach(([k])=>pool.push({t:'up',k,p:5+(S.up[k]||0)/5}));
+ const special=[];
+ Object.keys(DK).forEach(k=>special.push({t:'dk',k,p:DK[k].p}));
+ if(S.kinds.length<5)special.push({t:'die',p:S.kinds.length<4?9:14},{t:'die',p:S.kinds.length<4?9:14});
+ if(S.handSize<7)special.push({t:'hand',p:8+4*(S.handSize-5)});
+ if(S.bonusR<2)special.push({t:'rer',p:6+3*S.bonusR});
+ if(S.bonusD<2)special.push({t:'dis',p:5+3*S.bonusD});
+ return [...cats,pick(pool),pick(special)].map(x=>({...x}));
+}
+function kidsOf(id){return Object.keys(R).filter(k=>R[k].vis&&!R[k].pr&&k!==id&&k.split('+').includes(id))}
+function draftPool(){return Object.keys(C).filter(id=>C[id].t<3&&!C[id].rec&&!C[id].ch&&pickable(id)&&cnt(S.deck,id)<MAXC(id))}
+// recettes encore utiles : celles de l'arbre à refaire, plus celles qui créent un ingrédient manquant
+let MAKE=null;
+function wanted(){
+ if(!MAKE){MAKE={};Object.keys(R).forEach(k=>{const o=R[k].out;if(o&&!C[o].rec)MAKE[o]=k})}
+ const w=new Set(),go=k=>{if(w.has(k))return;w.add(k);k.split('+').forEach(c=>{if(MAKE[c]&&cnt(S.deck,c)<1&&!S.shelf.some(h=>h&&h.c===c))go(MAKE[c])})};
+ BKEYS.forEach(b=>{if(!S.prin[b])[...BR[b].nodes,...BR[b].ch].forEach(k=>{if(!S.lit[k])go(k)})});
+ return w;
+}
+const useful=id=>{const w=wanted();return kidsOf(id).filter(k=>w.has(k)).length};
+function makeDraft(){
+ const w=shuffle(draftPool()).map(id=>[id,useful(id)*2+(S.runFound[id]?1:0)+Math.random()*3-(cnt(S.deck,id))]).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);
+ const nonEl=w.filter(id=>C[id].t>0),el=w.filter(id=>C[id].t===0);
+ return shuffle([...nonEl.slice(0,3),...el].slice(0,3));
+}
+function makePack(){
+ const w=shuffle(Object.keys(C).filter(id=>(C[id].t===1||C[id].t===2)&&!C[id].rec&&!C[id].ch&&pickable(id))).sort((a,b)=>useful(b)-useful(a)).slice(0,6);
+ shuffle(w);while(w.length<3)w.push(pick(ELS));return w.slice(0,3);
+}
+function openShop(title,g){
+ const sum=g.reduce((a,b)=>a+b[1],0);S.gold+=sum;S.litGold=0;
+ $('toast').classList.remove('on');S.phase='shop';S.shop={title,g,sum,cards:S.packTaken?[]:makeDraft(),taken:!!S.packTaken,items:rollItems(),rr:META.unl.marchand?0:2};S.packTaken=false;
+ snd('coin');showShopRun();
+}
+function itInfo(p){
+ if(p.t==='cat')return {img:catImg(p.k),n:CATS[p.k].n,d:CATS[p.k].d,k:'Catalyseur'};
+ if(p.t==='dk')return {img:`<span class="dkp k-${p.k}"><span class="face"></span></span>`,n:DK[p.k].n,d:DK[p.k].d,k:'Dé'};
+ if(p.t==='die')return {img:'<span class="dkp"><span class="face"></span></span>',n:'Un dé de plus',d:'Tu lances '+(S.kinds.length+1)+' dés.',k:'Dé'};
+ if(p.t==='cl')return {img:`<span class="trt">×${COMBOS.find(c=>c[0]===p.k)[2]+(S.cl[p.k]||0)+1}</span>`,n:'Traité : '+p.k,d:'+1 Mult chaque fois que tu joues '+(p.k==='Brelan'||p.k==='Full'||p.k==='Carré'?'un ':'une ')+p.k.toLowerCase()+'.',k:'Savoir'};
+ if(p.t==='up')return {img:'<span class="trt" style="color:#7fd6c2">+10</span>',n:'Recettes '+TIERS.find(t=>t[0]===p.k)[1],d:'+10 Essence sur toutes ces recettes.',k:'Savoir'};
+ if(p.t==='hand')return {img:'<img src="/alchimiste/assets/dos-carte.webp" alt="">',n:'Poche profonde',d:'Une carte de plus en main.',k:'Atelier'};
+ if(p.t==='dis')return {img:'<img src="/alchimiste/assets/dos-carte.webp" alt="">',n:'Main agile',d:'+1 défausse à chaque niveau.',k:'Atelier'};
+ return {img:'<img src="/alchimiste/assets/b2-relance.webp" alt="">',n:'Poignet souple',d:'+1 relance à chaque niveau.',k:'Atelier'};
+}
+function nextInfo(){
+ const b=BKEYS.find(ready);
+ if(nPrin()===4)return '<b>Le Grand Œuvre</b> : fusionne les 4 principes, ×'+needMult()+' exigé';
+ if(b)return '<b>Commande '+DU(BR[b].p)+C[BR[b].p].n+'</b> : ×'+needMult()+' exigé';
+ const n=S.nl+1,tr=trialOf(n),q=S.onb&&n<=2?60:seuilAt(n,tr);
+ return tr?`<b style="color:#ff8a7a">Épreuve : ${TR[tr].n}</b> · seuil ${q}<br>${TR[tr].d}`:`<b>Niveau ${S.lvl+1}</b> · seuil ${q}`;
+}
+function showShopRun(){
+ const h=S.shop;
+ const lit=BKEYS.map(b=>S.prin[b]?'':`<span style="color:${BR[b].col}">${C[BR[b].p].n} ${litCount(b)}/${NB}</span>`).filter(Boolean).join('');
+ let o=`<div class="es-h"><h2>${h.title}</h2><span class="es-g"><i class="or"></i>${S.gold}</span></div>
+ <p class="es-s">${h.g.map(([n,v])=>n+' <b>+'+v+'</b>').join(' · ')}</p>
+ <div class="es-m"><div class="es-l">${h.taken?'Carte choisie':h.cards.length?'Offert : ajoute une carte à ton paquet':'Aucune carte à proposer'}</div>
+ <div class="es-c">${h.cards.map((id,i)=>{const u=useful(id);return `<button class="es-k${h.pick===i?' got':h.taken?' off':''}" data-sc="${i}" ${h.taken?'disabled':''} aria-label="Ajouter ${C[id].n}"><div class="card" style="--cw:80px;pointer-events:none">${cardFace(id)}<b style="color:${colOf(id)}">${C[id].n}</b></div><small>${u?u+' à faire':'×'+cnt(S.deck,id)}</small></button>`}).join('')}</div>
+ <div class="es-l">Échoppe${S.cats.length?" du chat noir":" · un catalyseur sert toute la quête"}</div>
+ <div class="es-i">${h.items.map((p,i)=>{const f=itInfo(p),full=p.t==='cat'&&S.cats.length>=5;return `<button class="es-p${p.sold?' sold':''}${!p.sold&&(S.gold<p.p||full)?' poor':''}" data-si="${i}" ${p.sold?'disabled':''}><span class="es-pc"><span class="es-pi">${f.img}</span>${p.sold?'':`<span class="es-pr"><i class="or"></i>${p.p}</span>`}</span><span class="es-pt"><b>${f.n}</b><small>${p.sold?'Acheté':full?'Vends d’abord un catalyseur':f.d}</small></span></button>`}).join('')}</div>
+ <div class="es-l es-2"><span>Catalyseurs</span><span>${S.kept&&S.kept.length?'Le chat a ramassé '+S.kept.join(', '):(META.tips&&META.tips.order)||!orderable().length?'Le chat garde':'<span class="es-tip">Touche + : commander</span>'}</span></div>
+ <div class="es-o">${S.cats.map(c=>`<button class="cat" data-c="${c}" aria-label="${CATS[c].n}">${catImg(c)}<span style="color:${CATS[c].c}">${CATS[c].g?'+'+(S.cv[c]||0):''}</span></button>`).join('')}${'<div class="cat slot" aria-hidden="true"></div>'.repeat(5-S.cats.length)}<span class="es-sf">${S.shelf.map((h,i)=>`<button class="sf${h?' full':''}" data-sf="${i}" aria-label="${h?C[h.c].n:'Commander un ingrédient au chat'}">${h?cardFace(h.c)+'<b>'+C[h.c].n+'</b>':'+'}</button>`).join('')}</span></div>
+ </div><p class="es-n">${nextInfo()}</p>
+ <div class="es-b"><button class="es-r${S.gold<h.rr?' poor':''}" data-act="rr"><span>Changer</span><span><i class="or"></i>${h.rr}</span></button><button class="es-r" data-act="tree"><span>Arbre</span><i class="gem2"></i></button><button class="big" data-act="go">Continuer</button></div>`;
+ $('ovReward').innerHTML=o;$('ovReward').classList.add('on');save();
+}
+function shopPick(i){
+ const h=S.shop;if(h.taken)return;const id=h.cards[i];h.taken=true;h.pick=i;snd('card');addToDeck(id,false);showShopRun();
+ if(S.swapQ.length)showSwap();
+}
+// acheter un dé : le joueur choisit sa place, rien n'est payé avant la validation
+let dcI=-1,dcP=-1;
+const dkName=k=>k==='os'?'Dé en os':DK[k].n;
+function showDice(i,p){
+ dcI=i;dcP=p;const it=S.shop.items[i],add=it.t==='die',nk=add?'os':it.k;
+ const row=S.kinds.slice();if(p>=0)add?row.splice(p,0,nk):row[p]=nk;
+ const die=(k,j)=>`<${add?'span':'button'} class="dc-d${j===p?' on':''}"${add?'':` data-dc="${j}" aria-label="Remplacer le dé ${j+1} : ${dkName(S.kinds[j])}"`}><span class="dkp k-${k}"><span class="face"></span></span><small>${dkName(k).replace('Dé ','').replace('en ','')}</small></${add?'span':'button'}>`;
+ const gap=j=>`<button class="dc-g" data-dc="${j}" aria-label="Placer en position ${j+1}">+</button>`;
+ $('dcRow').innerHTML=add?(p>=0?row.map(die).join(''):S.kinds.map((k,j)=>gap(j)+die(k,j)).join('')+gap(S.kinds.length)):row.map(die).join('');
+ $('dcT').textContent=add?'Un dé de plus':DK[nk].n;
+ const tw=row.indexOf('jumeau');
+ $('dcS').innerHTML=p<0?(add?'Touche un + pour choisir sa place.':DK[nk].d+'<br>Touche le dé à remplacer.'):
+  (add?'Il ira en place '+(p+1)+'.':'Il remplace : '+dkName(S.kinds[p])+'.')+(tw>=0&&row.length>1?'<br>Le dé jumeau copiera le dé '+(tw>0&&row[tw-1]!=='jumeau'?tw:tw+2)+'.':'');
+ $('dcRe').style.visibility=add&&p>=0?'visible':'hidden';
+ const b=$('dcOk');b.disabled=p<0;b.innerHTML='Acheter · '+it.p+' or';
+ $('ovDice').classList.add('on');
+}
+function shopBuy(i,pos){
+ const p=S.shop.items[i];if(!p||p.sold)return;
+ if(p.t==='cat'&&S.cats.length>=5){toast('5 catalyseurs au plus : vends-en un',1700);snd('fail');return}
+ if(S.gold<p.p){toast('Il te manque '+(p.p-S.gold)+' or',1300);snd('fail');return}
+ if((p.t==='dk'||p.t==='die')&&pos==null){showDice(i,-1);return}
+ S.gold-=p.p;p.sold=true;
+ if(p.t==='cat')S.cats.push(p.k);
+ else if(p.t==='dk')S.kinds[pos]=p.k;
+ else if(p.t==='die')S.kinds.splice(pos,0,'os');
+ else if(p.t==='cl')S.cl[p.k]=(S.cl[p.k]||0)+1;
+ else if(p.t==='up')S.up[p.k]=(S.up[p.k]||0)+10;
+ else if(p.t==='hand')S.handSize++;
+ else if(p.t==='dis')S.bonusD++;
+ else S.bonusR++;
+ snd('coin');showShopRun();
+}
+// commander un ingrédient déjà découvert : le chat le garde pour le prochain niveau
+const ordP=id=>C[id].t===1?2:3;
+const orderable=()=>Object.keys(C).filter(id=>(C[id].t===1||C[id].t===2)&&!C[id].rec&&!C[id].ch&&pickable(id));
+let ordI=-1;
+function showOrder(i){
+ if(S.shelf[i]){toast('Le chat garde déjà '+C[S.shelf[i].c].n+' ici',1500);return}
+ ordI=i;const u=id=>useful(id),ids=orderable().sort((a,b)=>u(b)-u(a)||C[a].t-C[b].t);
+ if(!ids.length){toast('Découvre d’abord des recettes',1500);return}
+ $('orList').innerHTML=ids.map(id=>{const n=u(id),p=ordP(id);return `<button class="cc${S.gold<p?' lockp':''}" data-or="${id}" aria-label="${C[id].n}, ${p} or"><div class="card" style="--cw:74px">${cardFace(id)}<b style="color:${colOf(id)}">${C[id].n}</b></div><span class="es-pr2"><i class="or"></i>${p}</span><small style="color:${n?'#7fd6c2':'#5a5c68'}">${n?n+' à faire':'—'}</small></button>`}).join('');
+ $('orGold').innerHTML='<i class="or"></i>'+S.gold;$('ovOrder').classList.add('on');
+}
+function order(id){
+ const p=ordP(id);if(S.gold<p){toast('Il te manque '+(p-S.gold)+' or',1200);snd('fail');return}
+ S.gold-=p;S.shelf[ordI]={c:id,id:++uid,sel:false,b:-1};META.tips=META.tips||{};META.tips.order=1;saveMeta();snd('coin');$('ovOrder').classList.remove('on');showShopRun();
+}
+const sellP=k=>Math.max(1,Math.floor(CATS[k].p/2));
+function shopSell(k){const i=S.cats.indexOf(k);if(i<0)return;S.cats.splice(i,1);S.gold+=sellP(k);delete S.cv[k];snd('coin');showShopRun()}
+function shopReroll(){const h=S.shop;if(S.gold<h.rr){toast('Pas assez d’or',1200);snd('fail');return}S.gold-=h.rr;h.rr=Math.max(2,h.rr+1);h.items=rollItems();snd('roll');showShopRun()}
+function shopGo(){
+ if(!S.shop.taken&&S.shop.cards.length&&!S.shop.warned){S.shop.warned=1;toast('Il te reste une carte offerte. Touche encore pour passer',2000);return}
+ $('ovReward').classList.remove('on');startLevel();
+}
+function cardBig(id){return `<div class="card" style="--cw:96px;pointer-events:none">${cardFace(id)}<b style="color:${colOf(id)}">${C[id].n}</b></div>`}
+function showPack(){
+ $('dfTitle').textContent='Paquet scellé';$('dfSub').textContent='Le mage te récompense. Touche les cartes pour les retourner.';
+ $('dfList').innerHTML=S.pack.map((id,i)=>`<button class="df-c pk" data-p="${i}" aria-label="Retourner la carte ${i+1}"><span class="pk-in"><span class="pk-b"><img src="/alchimiste/assets/dos-carte.webp" alt=""></span><span class="pk-f">${cardBig(id)}</span></span></button>`).join('');
+ $('bDfOk').style.display='none';
+ $('ovDraft').classList.add('on');save();
+}
+function packDone(){
+ S.pack.forEach(id=>addToDeck(id,false));S.pack=null;S.packTaken=true;$('ovDraft').classList.remove('on');
+ const go=()=>openShop('Commande réussie',[['Commande',6]]);
+ if(S.swapQ.length){afterRev=go;showSwap()}else go();
+}
+
+// ---------- grimoire et chat ----------
+function showCards(){
+ const ids=Object.keys(C),unl=id=>C[id].t===0||(META.cards&&META.cards[id])||(S&&S.deck.includes(id));
+ const n=ids.filter(unl).length;
+ $('cardsCount').textContent=n+' carte'+(n>1?'s':'')+' débloquée'+(n>1?'s':'')+' sur '+ids.length;
+ const how=id=>{if(C[id].t===3)return 'Commande du mage';const k=Object.keys(R).find(x=>R[x].out===id);return k?'Fusionne '+k.split('+').map(q=>C[q].n).join(' + '):''};
+ $('cardsList').innerHTML=[0,1,2,3].map(t=>`<h3>${TIERN[t]}</h3><div class="cg">${ids.filter(id=>C[id].t===t).map(id=>{
+  const u=unl(id),cnt=S?S.deck.filter(x=>x===id).length:0;
+  return `<div class="cc${u?'':' lock'}"><div style="position:relative"><div class="card" style="--cw:74px">${u?cardFace(id):'<img src="/alchimiste/assets/p-slot.webp" alt="">'}<b style="color:${colOf(id)}">${u?C[id].n:'???'}</b></div>${u?'':'<span class="q">?</span>'}${u&&cnt?`<span class="cnt" aria-label="${cnt} dans ton paquet">×${cnt}</span>`:''}</div></div>`}).join('')}</div>`).join('');
+ $('ovCards').classList.add('on');
+ META.seen=META.seen||{};ids.filter(unl).forEach(id=>META.seen[id]=1);saveMeta();updBadges();
+}
+const IMGOF=id=>'/alchimiste/assets/'+(C[id].img||'carte-'+id)+'.webp';
+const backs=n=>`<span class="fk">${'<i></i>'.repeat(n)} ${n} carte${n>1?'s':''}</span>`;
+function fCard(k){
+ const r=R[k],ok=!!META.found[k],n=k.split('+').length;
+ if(!ok&&sealedK(k))return `<div class="fc no sl"><img src="/alchimiste/assets/dos-carte.webp" alt=""><b>Scellée</b></div>`;
+ if(!ok)return `<div class="fc no"><img src="/alchimiste/assets/dos-carte.webp" alt=""><b>???</b>${backs(n)}</div>`;
+ return `<div class="fc"><img src="${r.out?IMGOF(r.out):'/alchimiste/assets/dos-carte.webp'}" alt=""><b>${r.n}</b><small>${k.split('+').map(q=>C[q].n).join(' + ')}</small><em>${r.e} d’Essence</em></div>`;
+}
+function fEq(k){
+ const r=R[k],ok=!!META.found[k],ins=k.split('+');
+ const left=ok?ins.map(q=>`<img src="${IMGOF(q)}" alt="${C[q].n}">`).join('<span class="op">+</span>'):ins.map(()=>'<img src="/alchimiste/assets/dos-carte.webp" alt="">').join('<span class="op">+</span>');
+ const right=ok?`<div class="fc"><img src="${r.out?IMGOF(r.out):'/alchimiste/assets/dos-carte.webp'}" alt=""><b>${r.n}</b><em>${r.e}</em></div>`:`<div class="fc no"><b>???</b>${backs(ins.length)}</div>`;
+ return `<div class="ft-eq${ok?' ok':''}"><span class="in">${left}</span><span class="op">=</span>${right}</div>`;
+}
+function fCardT(k,flow){
+ const ok=!!META.found[k],lit=S&&S.lit[k],nw=flow&&S.newLit.includes(k);
+ if(!ok)return fCard(k);
+ return fCard(k).replace('class="fc"','class="fc'+(lit?' lit':'')+(nw?' new':'')+'"');
+}
+// ---------- arbre généalogique ----------
+const GT=(()=>{
+ const OUT={};Object.keys(R).forEach(k=>{const r=R[k];if(r.out&&!OUT[r.out])OUT[r.out]=k;if(r.pr)OUT[r.pr]=k});
+ OUT.pierre='ether+mercure+sel+soufre';
+ const par=id=>ELS.includes(id)?[]:OUT[id].split('+');
+ const ids=new Set(),walk=id=>{if(ids.has(id))return;ids.add(id);par(id).forEach(walk)};walk('pierre');
+ const dep={},d=id=>dep[id]!=null?dep[id]:(dep[id]=ELS.includes(id)?0:1+Math.max(...par(id).map(d)));ids.forEach(d);
+ const maxD=Math.max(...Object.values(dep)),ROWH=290,TOP=110,GAP=96;
+ const rows=[];for(let g=0;g<=maxD;g++)rows.push(g===0?['terre','eau','air','feu']:[...ids].filter(i=>dep[i]===g));
+ const X={},Y={};
+ rows.forEach((r,g)=>{
+  const xs=g===0?r.map((id,i)=>i):r.map(id=>{const p=[...new Set(par(id))];return p.reduce((a,q)=>a+X[q],0)/p.length});
+  const ord=r.map((id,i)=>[id,xs[i]]).sort((a,b)=>a[1]-b[1]);
+  const gp=g===0?GAP*3.2:r.length<=4?GAP*1.6:GAP;
+  ord.forEach(([id],i)=>{X[id]=(i-(ord.length-1)/2)*gp;Y[id]=TOP+(maxD-g)*ROWH});
+ });
+ const mn=Math.min(...Object.values(X))-140;Object.keys(X).forEach(k=>X[k]-=mn);
+ const W=Math.max(...Object.values(X))+80,H=TOP+maxD*ROWH+180;
+ const kids={};ids.forEach(id=>[...new Set(par(id))].forEach(p=>(kids[p]=kids[p]||[]).push(id)));
+ const col=id=>{if(ELS.includes(id))return BR[id].col;const k=OUT[id];const b=BKEYS.find(b=>BR[b].p===id)||branchOf(k);return b?BR[b].col:id==='pierre'?'#ffd77a':'#c8c4d8'};
+ const labs=['Racines','Génération 1','Génération 2','Chefs-d’œuvre','Principes',''];
+ return {OUT,par,ids:[...ids],dep,X,Y,W,H,kids,col,rows,labs,ROWH,TOP,maxD};
+})();
+let GV={sc:.5,tx:0,ty:0,sel:null,flow:false};
+function gState(id){
+ if(ELS.includes(id))return 'ok';
+ if(id==='pierre')return 'gem';
+ if(BKEYS.some(b=>BR[b].p===id))return 'pr';
+ const k=GT.OUT[id];return META.found[k]?'ok':sealedK(k)?'sl':'no';
+}
+function gKnown(id){const st=gState(id);return st==='ok'||st==='pr'||st==='gem'}
+function drawGT(){
+ const flow=GV.flow,L=[];
+ GT.ids.forEach(id=>{const ps=GT.par(id),cnt={};ps.forEach(p=>cnt[p]=(cnt[p]||0)+1);
+  const pr=BKEYS.some(b=>BR[b].p===id);
+  Object.keys(cnt).forEach(p=>{
+   const x1=GT.X[p],y1=GT.Y[p]-8,x2=GT.X[id],y2=GT.Y[id]+(pr?44:id==='pierre'?62:118),my=(y1+y2)/2;
+   const unk=!(gState(id)==='ok'||(pr&&S.prin[BKEYS.find(b=>BR[b].p===id)])||(id==='pierre'&&S.won));
+   L.push(`<path class="tl2${unk?' unk':''}" data-a="${p}" data-b="${id}" stroke="${GT.col(p)}" d="M${x1} ${y1} C ${x1} ${my}, ${x2} ${my}, ${x2} ${y2}"/>`);
+   if(cnt[p]>1)L.push(`<text x="${(x1+x2)/2}" y="${my+5}" fill="#fff0c0" font-size="26" text-anchor="middle" font-family="Jersey 10,sans-serif" stroke="#07080b" stroke-width="4" paint-order="stroke">×${cnt[p]}</text>`);
+  })});
+ $('gLinks').setAttribute('width',GT.W);$('gLinks').setAttribute('height',GT.H);$('gLinks').innerHTML=L.join('');
+ let h=GT.labs.map((l,g)=>l&&g<=GT.maxD?`<div class="trow" style="left:10px;top:${GT.TOP+(GT.maxD-g)*GT.ROWH-10}px">${l}</div>`:'').join('');
+ GT.ids.forEach(id=>{
+  const st=gState(id),c=GT.col(id),x=GT.X[id],y=GT.Y[id];
+  if(st==='gem'){h+=`<button class="tgem" data-t="pierre" style="left:${x}px;top:${y-30}px"><i style="${S.won?'box-shadow:0 0 0 3px #000,0 0 50px rgba(255,90,90,.95)':''}"></i><b>Pierre philosophale</b></button>`;return}
+  if(st==='pr'){const b=BKEYS.find(q=>BR[q].p===id),got=S.prin[b],rd=ready(b),n=litCount(b);
+   h+=`<button class="tq pr${got?' got':''}${rd?' rd':''}" data-t="${id}" style="left:${x}px;top:${y-36}px;--c:${c}"><img src="${IMGOF(id)}" alt="" style="${flow&&S.newLit.includes(id)?'animation:fcNew 1.1s ease-in-out 4':''}"><b>${C[id].n}</b><small>${got?'Obtenu':rd?'Commande prête !':n+'/'+NB+' cette quête'}</small></button>`;return}
+  const root=ELS.includes(id),k=GT.OUT[id],n=root?0:k.split('+').length;
+  let inner,cls='';
+  if(st==='sl'){inner=`<img src="/alchimiste/assets/dos-carte.webp" alt=""><b>Scellée</b>`;cls=' sl'}
+  else if(st==='no'){inner=`<img src="/alchimiste/assets/dos-carte.webp" alt=""><b>???</b><span class="fk" aria-label="${n} cartes">${'<i></i>'.repeat(n)}</span>`;cls=' no'}
+  else{const stp=!root&&PREV_STEP(k);inner=`<img src="${IMGOF(id)}" alt=""><b>${C[id].n}</b>${stp?`<small>étape ${stp}</small>`:C[id].ch?'<small>chef-d’œuvre</small>':''}`;
+   if(!root&&S.lit[k])cls+=' lit';if(!root&&flow&&S.newLit.includes(k))cls+=' new'}
+  h+=`<button class="tq${root?' root':''}${cls}" data-t="${id}" style="left:${x}px;top:${y-(root?52:46)}px;--c:${c}" aria-label="${st==='ok'?C[id].n:'Recette inconnue'}">${inner}</button>`;
+ });
+ $('gNodes').innerHTML=h;
+ $('gWorld').style.width=GT.W+'px';$('gWorld').style.height=GT.H+'px';
+ if(GV.sel)gSelect(GV.sel);
+}
+const PREV_STEP=k=>{for(const b of BKEYS){const i=BR[b].nodes.indexOf(k);if(i>=0)return 5-i}return 0};
+function gApply(){$('gWorld').style.transform=`translate(${GV.tx}px,${GV.ty}px) scale(${GV.sc})`}
+const gClamp=v=>Math.max(.22,Math.min(1.8,v));
+function gZoom(f,cx,cy){const v=$('gView'),ns=gClamp(GV.sc*f);if(cx==null){cx=v.clientWidth/2;cy=v.clientHeight/2}GV.tx=cx-(cx-GV.tx)*ns/GV.sc;GV.ty=cy-(cy-GV.ty)*ns/GV.sc;GV.sc=ns;gApply()}
+function gFit(){const v=$('gView'),w=v.clientWidth,hh=v.clientHeight;GV.sc=gClamp(Math.min(w/GT.W,hh/GT.H));GV.tx=(w-GT.W*GV.sc)/2;GV.ty=(hh-GT.H*GV.sc)/2;gApply()}
+function gFocus(id,sc){const v=$('gView');GV.sc=sc;GV.tx=v.clientWidth/2-GT.X[id]*sc;GV.ty=v.clientHeight*.55-GT.Y[id]*sc;gApply()}
+function gLineage(id){const up=new Set([id]),dn=new Set([id]);
+ const gu=x=>[...new Set(GT.par(x))].forEach(p=>{if(!up.has(p)){up.add(p);gu(p)}}),gd=x=>(GT.kids[x]||[]).forEach(k=>{if(!dn.has(k)){dn.add(k);gd(k)}});gu(id);gd(id);return{up,dn}}
+function gSelect(id){
+ GV.sel=id;const {up,dn}=gLineage(id),all=new Set([...up,...dn]);
+ document.querySelectorAll('#gNodes [data-t]').forEach(n=>n.classList.toggle('dim',!all.has(n.dataset.t)));
+ document.querySelectorAll('#gLinks .tl2').forEach(l=>{const a=l.dataset.a,b=l.dataset.b,hot=(up.has(a)&&up.has(b))||(dn.has(a)&&dn.has(b));l.classList.toggle('hot',hot);l.classList.toggle('dim',!hot)});
+ const st=gState(id),ps=GT.par(id),nm=q=>gKnown(q)?C[q]?C[q].n:'Pierre philosophale':'???';let t;
+ if(st==='sl')t='<b>Recette scellée</b><br>Découvre d’abord l’étape d’avant de sa branche.';
+ else if(st==='no')t=`<b>???</b><br>Une recette de ${ps.length} cartes à découvrir.`;
+ else if(!ps.length)t=`<b>${C[id].n}</b><br>Élément de départ`;
+ else if(st==='pr')t=`<b>${C[id].n}</b><br>Commande du mage : ${ps.map(nm).join(' + ')} · 7 recettes de la branche à faire dans la quête`;
+ else if(st==='gem')t=`<b>Pierre philosophale</b><br>Fusionne les 4 principes · <span class="ess">500 d’Essence</span>`;
+ else t=`<b>${C[id].n}</b><br>${ps.map(nm).join(' + ')} · <span class="ess">${R[GT.OUT[id]].e} d’Essence</span>`;
+ $('gInfo').innerHTML=t;$('gInfo').classList.add('on');
+}
+function gClear(){GV.sel=null;document.querySelectorAll('#gNodes .dim,#gLinks .dim,#gLinks .hot').forEach(e=>e.classList.remove('dim','hot'));$('gInfo').classList.remove('on')}
+function gList(){
+ const inTree=new Set(GT.ids.map(id=>GT.OUT[id]).filter(Boolean));
+ const rest=GKEYS.filter(k=>!inTree.has(k));let h='';
+ [[3,'Avec les principes'],[2,'Recettes avancées'],[1,'Recettes composées'],[0,'Recettes simples']].forEach(([t,lab])=>{const ks=rest.filter(k=>R[k].tier===t);if(ks.length)h+=`<div class="ft-h">${lab}</div><div class="ft-eqs">${ks.map(fEq).join('')}</div>`});
+ $('grimList').innerHTML=h;
+}
+let GTAB='tree';
+function gTab(t){GTAB=t;document.querySelectorAll('#gTabs button').forEach(b=>b.classList.toggle('on',b.dataset.gv===t));$('gView').style.display=t==='tree'?'':'none';$('grimList').style.display=t==='list'?'':'none';if(t==='list')gList()}
+function showTree(flow){
+ const f=GKEYS.filter(k=>META.found[k]).length;
+ $('grimCount').textContent=(S.lvl?'Niveau '+S.lvl+' · ':'')+f+(f>1?' recettes sur ':' recette sur ')+GKEYS.length;
+ GV.flow=!!flow;GV.sel=null;$('gInfo').classList.remove('on');
+ $('bGrimGo').style.display=flow?'':'none';$('bGrimGo').textContent=S.phase==='shop'?'Retour':'Continuer';$('ovGrim').classList.toggle('modal',!!flow);
+ $('ovGrim').classList.add('on');gTab(flow?'tree':GTAB);
+ drawGT();
+ requestAnimationFrame(()=>{const nk=flow&&S.newLit.length?GT.ids.find(id=>S.newLit.includes(GT.OUT[id])||S.newLit.includes(id)):null;
+  if(nk)gFocus(nk,.8);else{const v=$('gView');GV.sc=.7;const x=(GT.X.eau+GT.X.air)/2;GV.tx=v.clientWidth/2-x*GV.sc;GV.ty=v.clientHeight-10-GT.H*GV.sc;gApply()}});
+}
+(()=>{const v=$('gView'),P=new Map();let moved=0,pinch=null;
+ const sf=()=>$('stage').getBoundingClientRect().width/390;
+ const loc=e=>{const r=v.getBoundingClientRect(),k=sf();return{x:(e.clientX-r.left)/k,y:(e.clientY-r.top)/k}};
+ v.addEventListener('pointerdown',e=>{if(e.target.closest('.gzoom'))return;v.setPointerCapture(e.pointerId);P.set(e.pointerId,loc(e));moved=0;if(P.size===2){const [a,b]=[...P.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),s:GV.sc}}});
+ v.addEventListener('pointermove',e=>{if(!P.has(e.pointerId))return;const o=P.get(e.pointerId),q=loc(e);P.set(e.pointerId,q);
+  if(P.size===1){GV.tx+=q.x-o.x;GV.ty+=q.y-o.y;moved+=Math.abs(q.x-o.x)+Math.abs(q.y-o.y);gApply()}
+  else if(P.size===2&&pinch){const [a,b]=[...P.values()],d=Math.hypot(a.x-b.x,a.y-b.y);moved+=99;gZoom((pinch.s*d/pinch.d)/GV.sc,(a.x+b.x)/2,(a.y+b.y)/2)}});
+ const end=e=>{P.delete(e.pointerId);if(P.size<2)pinch=null};
+ v.addEventListener('pointerup',e=>{const tap=moved<8&&P.size===1;end(e);if(!tap||e.target.closest('.gzoom'))return;const n=document.elementFromPoint(e.clientX,e.clientY);const t=n&&n.closest('[data-t]');if(t){if(GV.sel===t.dataset.t)gClear();else gSelect(t.dataset.t)}else gClear()});
+ v.addEventListener('pointercancel',end);
+ v.addEventListener('wheel',e=>{e.preventDefault();const q=loc(e);gZoom(e.deltaY<0?1.12:1/1.12,q.x,q.y)},{passive:false});
+ $('gzIn').onclick=()=>gZoom(1.25);$('gzOut').onclick=()=>gZoom(1/1.25);$('gzFit').onclick=gFit;
+ $('gTabs').addEventListener('click',e=>{const b=e.target.closest('[data-gv]');if(b)gTab(b.dataset.gv)});
+})();
+const showGrim=()=>showTree(false);
+function showShop(){
+ $('shopShards').innerHTML=SH(META.shards);
+ $('shopList').innerHTML=SHOP.map(s=>{const lv=s.lv?(META.slots||0):0,own=s.lv?lv>=s.lv:META.unl[s.id],pr=s.p+4*lv;return `<button class="rw${own?' own':''}" data-s="${s.id}" ${own||META.shards<pr?'disabled':''} style="min-height:96px"><img src="/alchimiste/assets/${s.i}.webp" alt="" style="width:44px;height:52px"><span><b>${s.n}${s.lv?' '+lv+'/'+s.lv:''}</b><small>${s.d}</small></span><em>${own?'Acquis':'<i class="ic ic-shard"></i>'+pr}</em></button>`}).join('');
+ $('ovShop').classList.add('on');
+}
+function updBadges(){
+ META.seen=META.seen||{};
+ const n=Object.keys(C).filter(id=>C[id].t>0&&META.cards&&META.cards[id]&&!META.seen[id]).length;
+ $('bdgCards').textContent=n;$('bdgCards').classList.toggle('on',n>0);
+ $('bdgShop').classList.toggle('on',SHOP.some(s=>{const lv=s.lv?(META.slots||0):0,own=s.lv?lv>=s.lv:META.unl[s.id];return !own&&META.shards>=s.p+4*lv}));
+}
+function buy(id){const s=SHOP.find(x=>x.id===id);if(!s)return;if(s.lv){const lv=META.slots||0,pr=s.p+4*lv;if(lv>=s.lv||META.shards<pr)return;META.shards-=pr;META.slots=lv+1}else{if(META.unl[id]||META.shards<s.p)return;META.shards-=s.p;META.unl[id]=1}saveMeta();showShop();updStart();updBadges()}
+const SH=n=>`<i class="ic ic-shard"></i>${n} éclat${n>1?'s':''} d’âme`;
+function updStart(){
+ const f=GKEYS.filter(k=>META.found[k]).length;$('how').style.display=META.tuto?'none':'';
+ $('chips').innerHTML=META.tuto?`<span><b>${f}/${GKEYS.length}</b>Recettes</span><span><b><i class="ic ic-shard"></i>${META.shards}</b>Éclats d’âme</span><span><b>${META.asc?'Cercle '+(META.asc+1):'Niv. '+(META.best||0)}</b>${META.asc?'Difficulté':'Record'}</span>`:'';
+}
+// ---------- accueil à onglets ----------
+let HUB=false,TAB='home';
+const HUBS=['ovStart','ovShop','ovDeck','ovCards','ovGrim'];
+function openHub(tab){
+ if(!HUB&&S&&S.lvl>0&&!saved){saved=true;save();$('bPlay').textContent='Continuer'}
+ HUB=true;$('stage').classList.add('hub');$('setSheet').classList.remove('on');$('ovEnd').classList.remove('on');$('tip').classList.remove('on');
+ goTab(tab||'home');
+}
+function goTab(t){
+ TAB=t;HUBS.forEach(i=>$(i).classList.remove('on'));
+ if(t==='shop')showShop();else if(t==='deck')showDeck(false);else if(t==='cards')showCards();else if(t==='tree')showTree(false);else{if(saved){goPlay();return}updStart();$('ovStart').classList.add('on')}
+ tabOn(t);updBadges();
+}
+function tabOn(t){document.querySelectorAll('#tabs .tab').forEach(b=>{const on=b.dataset.tab===t;b.classList.toggle('on',on);b.setAttribute('aria-current',on?'page':'false')})}
+function goPlay(){saved=false;$('bPlay').textContent='Jouer';resume()}
+function leaveHub(){HUB=false;$('stage').classList.remove('hub');HUBS.forEach(i=>$(i).classList.remove('on'));tabOn('home');updBadges()}
+function newRun(skip){leaveHub();$('ovEnd').classList.remove('on');if(!skip&&META.tuto&&Object.keys(C).some(id=>C[id].t>0&&pickable(id))){showDeck(true);return}S=fresh();startLevel()}
+
+// ---------- événements ----------
+$('hand').addEventListener('click',e=>{if(lpFired){lpFired=false;return}const c=e.target.closest('.card');if(c)pickCard(+c.dataset.i)});
+$('dice').addEventListener('click',e=>{if(lpFired){lpFired=false;return}const d=e.target.closest('.die');if(d)pickDie(+d.dataset.i)});
+$('cats').addEventListener('click',e=>{const c=e.target.closest('.cat[data-c]');if(c)openTip(c)});
+$('bubble').addEventListener('click',()=>{if(S.tuto===TUTO.length-1)tutoNext(TUTO.length-1)});
+$('bReroll').addEventListener('click',reroll);
+$('shelf').addEventListener('click',e=>{const b=e.target.closest('.sf');if(b)shelfTap(+b.dataset.h)});
+$('bFuse').addEventListener('click',fuse);
+$('bDisc').addEventListener('click',discard);
+$('bEnd').addEventListener('click',cashIn);
+$('bGrimGo').addEventListener('click',closeTree);
+$('goals').addEventListener('click',()=>{if(S.phase==='anim'||S.phase==='wait')return;openHub('tree')});
+$('dfList').addEventListener('click',e=>{const k=e.target.closest('[data-p]');if(k&&!k.classList.contains('on')){k.classList.add('on');snd('card');if(document.querySelectorAll('#dfList .pk.on').length===S.pack.length)$('bDfOk').style.display=''}});
+$('bDfOk').addEventListener('click',packDone);
+$('dcRow').addEventListener('click',e=>{const b=e.target.closest('[data-dc]');if(b){snd('pick');showDice(dcI,+b.dataset.dc)}});
+$('dcRe').addEventListener('click',()=>showDice(dcI,-1));
+$('dcOk').addEventListener('click',()=>{if(dcP<0)return;$('ovDice').classList.remove('on');shopBuy(dcI,dcP)});
+$('orList').addEventListener('click',e=>{const b=e.target.closest('[data-or]');if(b)order(b.dataset.or)});
+$('ovReward').addEventListener('click',e=>{
+ const q=x=>e.target.closest(x),c=q('[data-sc]'),i=q('[data-si]'),a=q('[data-act]'),k=q('.cat[data-c]'),sf=q('[data-sf]');
+ if(sf){showOrder(+sf.dataset.sf);return}
+ if(c)shopPick(+c.dataset.sc);else if(i)shopBuy(+i.dataset.si);else if(k)openTip(k);
+ else if(a){const t=a.dataset.act;if(t==='rr')shopReroll();else if(t==='go')shopGo();else showTree(true)}
+});
+$('shopList').addEventListener('click',e=>{const b=e.target.closest('.rw');if(b)buy(b.dataset.s)});
+$('ovReveal').addEventListener('click',()=>{if(performance.now()-revT>450)nextReveal()});
+const setL=()=>{$('bSnd').textContent=META.mute?'Son : non':'Son : oui';$('bFast').textContent=META.fast?'Rapide : oui':'Rapide : non'};setL();
+$('bSnd').addEventListener('click',()=>{META.mute=!META.mute;saveMeta();setL();snd('coin')});
+$('bFast').addEventListener('click',()=>{META.fast=!META.fast;saveMeta();setL()});
+$('boss').addEventListener('click',()=>{if(S.trial)toast(TR[S.trial].n+'<br><span style="font-size:20px">'+TR[S.trial].d+'</span>',2600)});
+$('bPlay').addEventListener('click',()=>{if(saved)goPlay();else newRun()});
+let razT;
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-raz]');if(!b)return;
+ if(!b.classList.contains('warn')){
+  document.querySelectorAll('[data-raz]').forEach(x=>{x.classList.remove('warn');x.textContent=x.dataset.t||x.textContent});
+  b.dataset.t=b.textContent;b.classList.add('warn');b.textContent=b.textContent==='RAZ'?'Sûr ?':'Tout effacer ? Touche encore';
+  clearTimeout(razT);razT=setTimeout(()=>{b.classList.remove('warn');b.textContent=b.dataset.t},3000);return;
+ }
+ clearTimeout(razT);
+ try{localStorage.removeItem('alchi3-meta');localStorage.removeItem('alchi3-run')}catch(err){}
+ META={shards:0,unl:{},found:{},best:0,tuto:false,cards:{},tried:{},deck:null,slots:0,asc:0,tips:{},mute:META.mute,fast:META.fast};
+ document.querySelectorAll('.ov').forEach(o=>o.classList.remove('on'));
+ S=fresh();rollAll();render(false);updStart();saved=false;$('bPlay').textContent='Jouer';
+ document.querySelectorAll('[data-raz]').forEach(x=>{x.classList.remove('warn');if(x.dataset.t)x.textContent=x.dataset.t});
+ openHub('home');
+ toast('Tout est remis à zéro',1600);
+});
+$('bRestart').addEventListener('click',retry);
+$('dkList').addEventListener('click',e=>{const a=e.target.closest('[data-add]'),r=e.target.closest('[data-rm]');if(r&&!r.disabled)dkRm(r.dataset.rm);else if(a)dkAdd(a.dataset.add)});
+$('bDkAuto').addEventListener('click',()=>{DK_D=autoDeck();drawDeck()});
+$('bDkBack2').addEventListener('click',()=>{$('ovDeck').classList.remove('on');openHub('home')});
+$('bDkGo').addEventListener('click',()=>{if(!elOk(DK_D))return;META.deck=DK_D.slice();saveMeta();$('ovDeck').classList.remove('on');if(dkStart)newRun(true)});
+$('swList').addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(b&&!b.disabled)endSwap(b.dataset.x)});
+$('bSwKeep').addEventListener('click',()=>endSwap(null));
+document.addEventListener('click',e=>{const b=e.target.closest('[data-back]');if(b)$(b.dataset.back).classList.remove('on')});
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b)return;const t=b.dataset.tab;if(!HUB){if(t==='home'||S.phase==='anim'||S.phase==='wait')return;openHub(t)}else goTab(t)});
+$('bGear').addEventListener('click',()=>$('setSheet').classList.add('on'));
+$('bSetClose').addEventListener('click',()=>$('setSheet').classList.remove('on'));
+$('setSheet').addEventListener('click',e=>{if(e.target.id==='setSheet')$('setSheet').classList.remove('on')});
+$('bHome2').addEventListener('click',()=>{$('ovEnd').classList.remove('on');saved=S.phase!=='win';$('bPlay').textContent=saved?'Continuer':'Jouer';openHub('home')});
+
+function fit(){const f=$('fit'),c=getComputedStyle(f),w=f.clientWidth,h=f.clientHeight-parseFloat(c.paddingTop)-parseFloat(c.paddingBottom);if(!w||h<50)return;
+ const H=w>600?780:Math.round(Math.max(700,Math.min(860,h/w*390))),s=Math.min(w/390,h/H);$('stage').style.setProperty('--H',H+'px');$('stage').style.transform='scale('+s+')'}
+addEventListener('orientationchange',()=>setTimeout(fit,250));addEventListener('pageshow',()=>setTimeout(fit,60));
+addEventListener('resize',fit);fit();
+
+function save(){try{if(S)localStorage.setItem('alchi3-run',JSON.stringify(S))}catch(e){}}
+function loadRun(){try{return JSON.parse(localStorage.getItem('alchi3-run')||'null')}catch(e){return null}}
+setInterval(save,4000);addEventListener('pagehide',save);addEventListener('visibilitychange',()=>{if(document.hidden)save()});
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>S);
+let saved=null;
+function resume(){
+ leaveHub();
+ if(S.phase==='wait'||S.phase==='anim'){if(S.cmd||S.hands<=0||reached()){S.phase='play';if(!S.cmd&&reached()){levelWon();return}if(S.hands<=0){gameOver();return}}S.phase='play'}
+ if(!S.swapQ)S.swapQ=[];
+ render(false);
+ if(S.phase==='tree') showTree(true);
+ if(S.phase==='shop'){if(S.pack)showPack();else if(S.shop)showShopRun();else openShop('Échoppe',[['Reprise',4]])}
+ if(S.swapQ.length) showSwap();
+ if(S.phase==='over'||S.phase==='win') showEnd();
+}
+function boot(data){
+ updStart();
+ META_FIX();saveMeta();
+ const ok=d=>d&&d.lvl&&d.lit&&Array.isArray(d.hand)&&Array.isArray(d.deck)&&d.deck.every(k=>C[k])&&d.hand.every(h=>C[h.c])&&(!d.cmd||R[d.cmd]);
+ const d=ok(data)?data:ok(loadRun())?loadRun():null;
+ if(d&&d.phase!=='win'){const old=!d.v;S=Object.assign(fresh(),d);if(!Array.isArray(S.shelf)||S.shelf.length<3)S.shelf=[...(S.shelf||[]),null,null,null].slice(0,3);if(old){S.handSize=Math.max(5,(d.handSize||4)+1);S.gold=12;S.up={};S.cats=(d.cats||[]).filter(k=>CATS[k]);S.phase='shop';S.shop=null;S.pack=null;if(S.lit['air+air+air']){delete S.lit['air+air+air'];S.lit['air+bourrasque']=1}Object.keys(S.lit).forEach(k=>{if(!branchOf(k))delete S.lit[k]});S.nl=Math.min(S.nl,8)}S.prin=Object.assign({feu:false,eau:false,air:false,terre:false},S.prin);if(S.cmd&&!R[S.cmd]){S.cmd=null;S.cmdBranch=null;S.final=false}(S.deck||[]).forEach(own);saved=true;$('bPlay').textContent='Continuer'}
+ else{S=fresh();rollAll();render(false)}
+ if(ok(data)) resume(); else openHub('home');
+}
+/* ---------- Sauvegarde en ligne (compte iiGameStudio, voir /cloud.js) ---------- */
+let cDoc=null,cState=window.iigCloud?'attente':'absent',cT=0,cBusy=false,cLast=0,cSig='',cWait=null;
+const cNum=k=>{try{return Number(localStorage.getItem(k))||0}catch(e){return 0}};
+const MAJ0=cNum('alchi3-maj');
+const cPack=()=>JSON.stringify({meta:META,run:S});
+function cTick(){
+ if(cWait&&HUB){const d=cWait;cWait=null;cAdopt(d);return}
+ if(!S)return;const g=cPack();if(g===cSig)return;
+ const first=!cSig;cSig=g;if(first)return; // état du démarrage : pas une nouvelle partie
+ try{localStorage.setItem('alchi3-maj',Date.now())}catch(e){}
+ cPush();
+}
+function cPush(now){
+ if(!cDoc||cWait||cBusy)return;clearTimeout(cT);
+ cT=setTimeout(()=>{if(cBusy)return;cBusy=true;cLast=Date.now();const sent=cPack();
+  cDoc.set({v:3,maj:cNum('alchi3-maj')||Date.now(),meta:META,run:S}).then(()=>{cState='ok'},()=>{cState='erreur'}).then(()=>{cBusy=false;cUI();if(cPack()!==sent||cState==='erreur')cPush()})},now?0:Math.max(1500,15000-(Date.now()-cLast)));
+}
+function cAdopt(d){
+ try{localStorage.setItem('alchi3-meta',JSON.stringify(d.meta||{}));if(d.run)localStorage.setItem('alchi3-run',JSON.stringify(d.run));else localStorage.removeItem('alchi3-run');localStorage.setItem('alchi3-maj',d.maj)}catch(e){return}
+ META=Object.assign({shards:0,unl:{},found:{},best:0,tuto:false,cards:{},tried:{},deck:null,slots:0,asc:0,tips:{}},JSON.parse(JSON.stringify(d.meta||{})));
+ saved=false;$('bPlay').textContent='Jouer';boot({});cSig=cPack();toast('Partie récupérée depuis ton compte',1900);
+}
+function cConnect(){
+ const c=window.iigCloud;if(!c){cUI();return}
+ c.user().then(u=>{
+  if(!u){cState='deco';cUI();return}
+  const doc=c.doc('alchimiste');
+  return doc.get().then(x=>{const d=x.exists?x.data():null;cState='ok';
+   if(d&&typeof d.maj==='number'&&d.maj>MAJ0&&d.meta){cWait=d;cDoc=doc;if(HUB){cWait=null;cAdopt(d)}}
+   else{cDoc=doc;if(MAJ0||cNum('alchi3-maj')||META.tuto)cPush(true)}
+   cUI()});
+ }).catch(()=>{cState='erreur';cUI()});
+}
+function cUI(){const t=cState==='ok'?'Sauvegarde en ligne active':cState==='deco'?'<button type="button" data-cloud>Se connecter</button> pour garder ta partie sur tous tes appareils':cState==='erreur'?'Sauvegarde en ligne indisponible pour l’instant':'';
+ document.querySelectorAll('[data-cl]').forEach(e=>{e.innerHTML=t;e.classList.toggle('ok',cState==='ok');e.style.display=t?'':'none'})}
+document.addEventListener('click',e=>{if(e.target.closest('[data-cloud]')&&window.iigCloud)window.iigCloud.login().then(ok=>{if(ok){cState='attente';cConnect()}})});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){cTick();cPush(true)}});
+boot({});cSig=cPack();cUI();setInterval(cTick,2000);setTimeout(cConnect,0);
+}
+</script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/alchimiste/sw.js',{scope:'/alchimiste/'}).catch(()=>{}));</script>
+<script src="/track.js" defer data-game="alchimiste"></script>
+<!-- Retour au store iiGameStudio : onglet sur le bord gauche, seulement quand le jeu est lancé depuis l'appli du store. Glisser pour le déplacer, toucher pour revenir au store. -->
+<style>#iig-back{position:fixed;z-index:2147483000;left:0;top:45%;width:24px;height:56px;display:flex;align-items:center;justify-content:center;border-radius:0 10px 10px 0;background:#7E2CA3;box-shadow:0 2px 10px rgba(0,0,0,.45),inset -1px 0 0 rgba(255,255,255,.18);opacity:.9;touch-action:none;-webkit-user-select:none;user-select:none;cursor:pointer;transition:width .15s}#iig-back svg{width:16px;height:16px;pointer-events:none}#iig-back:active{width:28px;opacity:1}</style>
+<script>(function(){try{var p=new URLSearchParams(location.search);if(p.has('store'))sessionStorage.setItem('iig-store','1');if(sessionStorage.getItem('iig-store')!=='1')return;
+var a=document.createElement('a');a.id='iig-back';a.href='/#jeu-alchimiste';a.setAttribute('aria-label','Retour au store iiGameStudio');
+a.innerHTML='<svg viewBox="0 0 500 500" aria-hidden="true"><path fill="#fff" d="M57 201H112V251H57ZM56 265H111V388H56ZM127 201H182V251H127ZM126 265H181V388H126ZM277 112H444V167H277ZM222 167H277V333H222ZM332 222H444V278H332ZM388 278H444V333H388ZM277 333H388V388H277Z"/></svg>';
+var y=parseFloat(localStorage.getItem('iig-tab-y'));if(y>=5&&y<=90)a.style.top=y+'%';
+var sy=0,st=0,moved=false,down=false;
+a.addEventListener('pointerdown',function(e){down=true;moved=false;sy=e.clientY;st=a.getBoundingClientRect().top;a.setPointerCapture(e.pointerId)});
+a.addEventListener('pointermove',function(e){if(!down)return;var d=e.clientY-sy;if(Math.abs(d)>6)moved=true;if(moved){var t=Math.min(Math.max(st+d,innerHeight*.05),innerHeight*.9-56);a.style.top=(t/innerHeight*100)+'%'}});
+a.addEventListener('pointerup',function(){down=false;if(moved){try{localStorage.setItem('iig-tab-y',parseFloat(a.style.top))}catch(e){}}});
+a.addEventListener('click',function(e){if(moved){e.preventDefault();moved=false}});
+document.body.appendChild(a)}catch(e){}})();</script>
+</body>
+</html>

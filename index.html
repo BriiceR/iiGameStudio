@@ -744,7 +744,7 @@ body:not(.is-admin) .adm-only{display:none!important}
 </section>
 
 <section class="wrap games" id="jeux-section" aria-labelledby="jeux-t">
-<div class="sec-h"><h2 id="jeux-t" class="px">Les jeux</h2><small>2 jouables · 3 en développement</small></div>
+<div class="sec-h"><h2 id="jeux-t" class="px">Les jeux</h2><small>3 jouables · 1 en bêta · 2 en développement</small></div>
 <div class="grid" id="grid"></div>
 </section>
 
@@ -759,6 +759,7 @@ body:not(.is-admin) .adm-only{display:none!important}
 <div class="view" id="v-jeu-ntd"></div>
 <div class="view" id="v-jeu-vertical"></div>
 <div class="view" id="v-jeu-ponton"></div>
+<div class="view" id="v-jeu-alchimiste"></div>
 
 <!-- INSTALLER -->
 <div class="view" id="v-installer"><div class="wrap page">
@@ -868,7 +869,7 @@ body:not(.is-admin) .adm-only{display:none!important}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
-const IMG={'ntd-titre':'/img/ntd-titre.webp','ntd-menu':'/img/ntd-menu.webp','ntd-carte':'/img/ntd-carte.webp','vertical-jeu':'/img/vertical-jeu.webp','icon-ntd':'/img/icon-ntd.svg','icon-vertical':'/img/icon-slime.svg','ponton-jeu':'/img/ponton-jeu.webp','ponton-marius':'/img/ponton-marius.webp','ponton-titre':'/img/ponton-titre.webp','icon-ponton':'/img/icon-ponton.png'};
+const IMG={'ntd-titre':'/img/ntd-titre.webp','ntd-menu':'/img/ntd-menu.webp','ntd-carte':'/img/ntd-carte.webp','vertical-jeu':'/img/vertical-jeu.webp','icon-ntd':'/img/icon-ntd.svg','icon-vertical':'/img/icon-slime.svg','ponton-jeu':'/img/ponton-jeu.webp','ponton-marius':'/img/ponton-marius.webp','ponton-titre':'/img/ponton-titre.webp','icon-ponton':'/img/icon-ponton.png','alchimiste-titre':'/img/alchimiste-titre.webp','alchimiste-jeu':'/img/alchimiste-jeu.webp','alchimiste-echoppe':'/img/alchimiste-echoppe.webp','icon-alchimiste':'/img/icon-alchimiste.png'};
 {
 const GAMES={
  ntd:{url:'/ntd/',db:'ntd',name:'Nine Tiles Dungeon',author:'Brice',tag:'JOUABLE',short:'Die and retry de donjon sur neuf cases.',img:'ntd-titre',icon:'icon-ntd',shots:['ntd-menu','ntd-titre','ntd-carte'],
@@ -885,7 +886,12 @@ const GAMES={
   lead:"Un ponton, un chat noir et un lac plein de mystères. Lance ta ligne au fil des heures et de la météo, aide Marius dans ses commandes et écoute ses rumeurs pour dénicher les poissons légendaires.",
   kind:'PÊCHE COSY',
   steps:[["Lance, ferre, ramène","Garde ton doigt sur l'eau pour lancer, ferre au bon moment, puis garde le poisson dans la zone jusqu'à l'épuisette."],["Cultive ton potager","Graines, arrosage, compost : tes récoltes deviennent des appâts et des amorces. Ça pousse même jeu fermé."],["Complète le carnet","30 espèces selon l'heure, la météo et l'appât. Les plus rares se méritent… et Marius a toujours une rumeur."]],
-  facts:[['AUTEUR','Brice'],['GENRE','Pêche cosy, collection'],['CONTENU','30 poissons, potager, combos appât et amorce'],['CLASSEMENT','Le poisson le plus rare pêché'],['OÙ JOUER','Navigateur, téléphone ou ordi'],['PRIX','Gratuit']]}
+  facts:[['AUTEUR','Brice'],['GENRE','Pêche cosy, collection'],['CONTENU','30 poissons, potager, combos appât et amorce'],['CLASSEMENT','Le poisson le plus rare pêché'],['OÙ JOUER','Navigateur, téléphone ou ordi'],['PRIX','Gratuit']]},
+ alchimiste:{url:'/alchimiste/',db:'alchimiste',beta:true,name:'Alchimiste, dés et cartes',author:'Brice',tag:'BÊTA',short:'Combine tes cartes, lance les dés, forge la Pierre philosophale.',img:'alchimiste-jeu',icon:'icon-alchimiste',shots:['alchimiste-titre','alchimiste-jeu','alchimiste-echoppe'],
+  lead:"Un vieux mage, un chat noir et une fiole qui bout. Fusionne tes ingrédients pour découvrir des recettes, vise les bonnes combinaisons de dés et remonte l'arbre du Grand Œuvre jusqu'à la Pierre philosophale.",
+  kind:'DÉS ET CARTES',
+  steps:[["Fusionne deux cartes","Feu et Terre donnent de la Lave. Chaque recette découverte ouvre la suite de l'arbre."],["Lance les dés","Une paire, une suite, un brelan : ta combinaison multiplie les points de la fusion."],["Enchaîne et prépare","La carte créée reste chaude : refusionne-la pour une réaction en chaîne. Le chat garde trois cartes d'un niveau à l'autre."]],
+  facts:[['AUTEUR','Brice'],['GENRE','Dés et cartes en solo'],['ÉTAT','Bêta : le jeu bouge encore, ton avis compte'],['CONTENU','63 recettes, 22 catalyseurs, 6 sortes de dés'],['OÙ JOUER','Navigateur, téléphone ou ordi'],['PRIX','Gratuit']]}
 };
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const pi=n=>`<svg class="pi" viewBox="0 0 8 8" aria-hidden="true"><use href="#i-${n}"/></svg>`;
@@ -897,12 +903,12 @@ const pat=['v','v','v','v','v','v','n','v','n','v','n','w','w','w','w','n','l','
 $('#band').innerHTML=Array.from({length:150},(_,i)=>{const r=Math.floor(i/50),c=i%50,t=pat[(c+r*7)%pat.length];return `<i class="${t==='v'?'':t}"></i>`}).join('');
 
 // liste des jeux
-const card=k=>{const g=GAMES[k];return `<a class="card" href="#jeu-${k}"><div class="thumb" aria-hidden="true">${phone(g.img)}</div><div class="body">${ico(g.icon)}<div class="meta"><h3>${g.name}</h3><span class="by">par ${g.author}</span><p>${g.short}</p><span class="rate" data-rate="${k}"></span></div><span class="get" aria-hidden="true">JOUER</span></div></a>`};
+const card=k=>{const g=GAMES[k];return `<a class="card" href="#jeu-${k}"><div class="thumb" aria-hidden="true">${phone(g.img)}</div><div class="body">${ico(g.icon)}<div class="meta"><h3>${g.name}${g.beta?' <span class="tag new">BÊTA</span>':''}</h3><span class="by">par ${g.author}</span><p>${g.short}</p><span class="rate" data-rate="${k}"></span></div><span class="get" aria-hidden="true">JOUER</span></div></a>`};
 const mys=`<div class="card mys"><div class="thumb q" aria-hidden="true"><span>?</span></div><div class="body"><span class="ico q" aria-hidden="true">?</span><div class="meta"><h3>???</h3><p>En développement. On n'en dit pas plus.</p></div><span class="get" aria-hidden="true">BIENTÔT</span></div></div>`;
-$('#grid').innerHTML=card('ntd')+card('vertical')+card('ponton')+mys+mys;
+$('#grid').innerHTML=card('ntd')+card('vertical')+card('ponton')+card('alchimiste')+mys+mys;
 
 // ---- Nouveautés : journal des mises à jour du store et des jeux.
-const NEWS_APPS={store:{name:'Store',icon:null},ntd:{name:'Nine Tiles Dungeon',icon:'icon-ntd',k:'ntd'},slime:{name:'Slime Vertical',icon:'icon-vertical',k:'vertical'},ponton:{name:'Petit Ponton',icon:'icon-ponton',k:'ponton'}};
+const NEWS_APPS={store:{name:'Store',icon:null},ntd:{name:'Nine Tiles Dungeon',icon:'icon-ntd',k:'ntd'},slime:{name:'Slime Vertical',icon:'icon-vertical',k:'vertical'},ponton:{name:'Petit Ponton',icon:'icon-ponton',k:'ponton'},alchimiste:{name:'Alchimiste, dés et cartes',icon:'icon-alchimiste',k:'alchimiste'}};
 let NEWS=null; // chargé depuis /changelog.json (voir README : à compléter à chaque mise à jour)
 fetch('/changelog.json',{cache:'no-cache'}).then(r=>r.ok?r.json():[]).then(a=>{NEWS=(Array.isArray(a)?a:[]).map(n=>({app:n.app,v:n.v,d:n.date,t:n.notes||[]})).sort((x,y)=>y.d.localeCompare(x.d)||y.v-x.v);onNews()}).catch(()=>{NEWS=[];onNews()});
 function onNews(){
@@ -910,7 +916,7 @@ function onNews(){
  $$('[data-ver]').forEach(d=>{const k=d.dataset.ver,x=lastNews(NEWS_DB[k]);if(x){d.innerHTML=`<dt>VERSION</dt><dd>v${x.v} · ${dShort(x.d)} · <a href="#nouveautes-${k}">nouveautés</a></dd>`;d.hidden=false}});
  if((location.hash||'').startsWith('#nouveautes'))drawNews();
 }
-const NEWS_DB={ntd:'ntd',vertical:'slime',ponton:'ponton'};
+const NEWS_DB={ntd:'ntd',vertical:'slime',ponton:'ponton',alchimiste:'alchimiste'};
 const lastNews=app=>NEWS&&NEWS.find(n=>n.app===app);
 const dShort=d=>new Date(d).toLocaleDateString('fr-FR',{day:'numeric',month:'short'});
 const dLong=d=>new Date(d).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
@@ -922,7 +928,7 @@ function drawNews(){
  if(!NEWS){el.innerHTML='<p class="rv-msg">Chargement…</p>';return}
  const list=NEWS.filter(n=>!app||n.app===app);
  const latest={};
- const chips=[['tout','Tout'],['store','Store'],['ntd','Nine Tiles Dungeon'],['vertical','Slime Vertical'],['ponton','Petit Ponton']].map(([v,t])=>`<a class="nchip" href="#${v==='tout'?'nouveautes':'nouveautes-'+v}"${f===v?' aria-current="page"':''}>${t}</a>`).join('');
+ const chips=[['tout','Tout'],['store','Store'],['ntd','Nine Tiles Dungeon'],['vertical','Slime Vertical'],['ponton','Petit Ponton'],['alchimiste','Alchimiste']].map(([v,t])=>`<a class="nchip" href="#${v==='tout'?'nouveautes':'nouveautes-'+v}"${f===v?' aria-current="page"':''}>${t}</a>`).join('');
  let day='',html='';
  for(const n of list){
   const dk=n.d.slice(0,10);
@@ -952,8 +958,8 @@ for(const k in GAMES){const g=GAMES[k];
  </div>
  <h2 class="px s">Comment ça marche</h2>
  <div class="steps">${g.steps.map((s,i)=>`<div class="step"><b>0${i+1}</b><h3>${s[0]}</h3><p>${s[1]}</p></div>`).join('')}</div>
- <h2 class="px s" id="classement-${k}">Classement</h2>
- <div class="lb" data-lb="${k}"></div>
+ ${g.beta?'':`<h2 class="px s" id="classement-${k}">Classement</h2>
+ <div class="lb" data-lb="${k}"></div>`}
  <h2 class="px s" id="avis-${k}">Avis des joueurs</h2>
  <div class="rv-zone"><div class="rv-left"><div class="rv-sum" data-sum="${k}"></div><div data-form="${k}"></div></div><div class="rv-list" data-list="${k}"></div></div>
  <h2 class="px s">Fiche du jeu</h2>
@@ -967,9 +973,10 @@ $$('img[data-img]').forEach(i=>i.src=IMG[i.dataset.img]);
 const TARGETS={store:{name:'iiGameStudio',sub:'Tous les jeux',ico:'<svg viewBox="0 0 500 500" aria-hidden="true"><use href="#logo"/></svg>'},
  ntd:{name:'Nine Tiles Dungeon',sub:'Le jeu seul',ico:`<img src="${IMG['icon-ntd']}" alt="">`},
  vertical:{name:'Slime Vertical',sub:'Le jeu seul',ico:`<img src="${IMG['icon-vertical']}" alt="">`},
- ponton:{name:'Petit Ponton',sub:'Le jeu seul',ico:`<img src="${IMG['icon-ponton']}" alt="">`}};
-const short={store:'iiGameStudio',ntd:'NTD',vertical:'Slime',ponton:'Ponton'};
-const cta={store:'LE STORE',ntd:'NTD',vertical:'SLIME VERTICAL',ponton:'PETIT PONTON'};
+ ponton:{name:'Petit Ponton',sub:'Le jeu seul',ico:`<img src="${IMG['icon-ponton']}" alt="">`},
+ alchimiste:{name:'Alchimiste, dés et cartes',sub:'Le jeu seul',ico:`<img src="${IMG['icon-alchimiste']}" alt="">`}};
+const short={store:'iiGameStudio',ntd:'NTD',vertical:'Slime',ponton:'Ponton',alchimiste:'Alchimiste'};
+const cta={store:'LE STORE',ntd:'NTD',vertical:'SLIME VERTICAL',ponton:'PETIT PONTON',alchimiste:'ALCHIMISTE'};
 const DEV={iphone:'iPhone',android:'Android',pc:'Ordi'};
 const ua=navigator.userAgent;let dev=/iPhone|iPad/.test(ua)?'iphone':/Android/.test(ua)?'android':'pc',target='store';
 const SA=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
@@ -1207,7 +1214,7 @@ async function scoreAct(act,u,g){
  await loadAdminPlayers();
 }
 
-const CH_G=[['ntd','var(--vtext)'],['slime','var(--c2)'],['ponton','var(--c3)']];
+const CH_G=[['ntd','var(--vtext)'],['slime','var(--c2)'],['ponton','var(--c3)'],['alchimiste','var(--c4,#FFD447)']];
 function chartSvg(series,hourly){
  const box=$('#adm'),W=Math.round(Math.max(300,Math.min(760,(box?box.clientWidth:340)-34))),H=W>500?190:150,L=8,R=26,T=10,B=H-24,n=series.length;
  const ids=CH_G.map(g=>g[0]),max=Math.max(1,...series.map(s=>Math.max(0,...ids.map(k=>s[k]||0))));
@@ -1347,6 +1354,7 @@ function avaSvg(id,size){
 const PROG={
  slime:d=>[['Meilleure hauteur',LBF.slime.fmt(d.best||0)],['Pièces',nf(d.coins||0)]],
  ponton:d=>[['Espèces découvertes',Object.keys(d&&d.dex||{}).length+' / 30'],['Le plus rare',d&&d.rare?(p=>p.rar+' · '+p.fish+' · '+p.kg)(pontonRare(d.rare)):'—']],
+ alchimiste:d=>{const m=d&&d.meta||{};return[['Recettes découvertes',Object.keys(m.found||{}).length+' / 63'],['Meilleur niveau',String(m.best||0)]]},
  ntd:d=>{const n=d&&d.M&&d.M.niv||{};const sous=Object.values(n).reduce((a,v)=>a+Math.min(10,Number(v&&v.sous)||0),0);const r=ntdRang(d.M&&d.M.xp);return[['Rang',r.niv+' · '+r.titre],['Niveaux finis',sous+' / 50']]}
 };
 const M={ranks:{},saves:{},games:null,reviews:[],err:false,edit:false,ava:null,busy:false,msg:null,del:false,delBusy:false,delErr:null,expBusy:false};
@@ -1555,7 +1563,8 @@ const TOPICS=[
  {k:'store:maj',label:'Nouveautés',sub:'Mises à jour du store et des jeux',ico:'star'},
  {k:'ntd:evenements',label:'Nine Tiles Dungeon',sub:'Défis, chapitres et événements',img:'icon-ntd'},
  {k:'slime:evenements',label:'Slime Vertical',sub:'Événements du jeu',img:'icon-vertical'},
- {k:'ponton:evenements',label:'Petit Ponton',sub:'Événements du jeu',img:'icon-ponton'}
+ {k:'ponton:evenements',label:'Petit Ponton',sub:'Événements du jeu',img:'icon-ponton'},
+ {k:'alchimiste:evenements',label:'Alchimiste, dés et cartes',sub:'Nouveautés de la bêta',img:'icon-alchimiste'}
 ];
 const N={state:'?',busy:false,msg:null,sid:null,topics:new Set(),tbusy:{}};
 const pushOK=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;

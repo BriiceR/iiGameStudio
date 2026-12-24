@@ -1,4 +1,6 @@
 [
+  {"app": "alchimiste", "v": 1, "date": "2026-12-24T13:00", "notes": ["Arrivée en bêta : 63 recettes à découvrir, 22 catalyseurs, des dés spéciaux et un chat noir qui garde tes ingrédients.", "Sauvegarde en ligne avec ton compte iiGameStudio.", "Le jeu bouge encore : laisse un avis sur sa fiche pour dire ce qui te plaît ou te bloque."]},
+  {"app": "store", "v": 24, "date": "2026-12-24T13:00", "notes": ["Nouveau jeu en bêta : Alchimiste, dés et cartes, avec sa fiche et son installation."]},
   {"app": "ponton", "v": 17, "date": "2026-12-11T12:00", "notes": ["Nouveaux visuels pour tout le matériel.", "Une fenêtre annonce chaque équipement débloqué et te propose de l’équiper.", "Touche un objet du matériel pour voir sa fiche et son histoire.", "Le bouchon sur l’eau est celui que tu as équipé."]},
   {"app": "ponton", "v": 16, "date": "2026-12-11T09:55", "notes": ["Les jauges du lac, de Marius et du chat sont visibles sous la pastille du haut.", "Le volet des stats se replie plus en douceur.", "iPhone : la pastille remonte légèrement."]},
   {"app": "ponton", "v": 15, "date": "2026-12-10T21:00", "notes": ["iPhone : la pastille du haut descend un peu pour sortir de la zone floutée par iOS."]},

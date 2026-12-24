@@ -1,0 +1,40 @@
+{
+  "id": "/alchimiste/",
+  "name": "Alchimiste, dés et cartes",
+  "short_name": "Alchimiste",
+  "description": "Combine tes cartes, lance les dés et forge la Pierre philosophale.",
+  "lang": "fr",
+  "start_url": "/alchimiste/",
+  "scope": "/alchimiste/",
+  "display": "standalone",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "portrait",
+  "background_color": "#07060b",
+  "theme_color": "#07060b",
+  "icons": [
+    {
+      "src": "/alchimiste/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/alchimiste/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/alchimiste/icons/maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/alchimiste/icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
