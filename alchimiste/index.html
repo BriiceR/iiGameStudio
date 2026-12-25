@@ -1374,7 +1374,7 @@ function fuse(){
   return;
  }
  scoreAnim(r,c,v,()=>{
-  S.score+=tot;S.best=Math.max(S.best||0,tot);
+  S.score+=tot;S.best=Math.max(S.best||0,tot);META.top=Math.max(META.top||0,S.best);saveMeta();
   toast((isNew&&!r.solo?'Nouvelle recette !<br>':'')+(r.sealed?'<span style="color:#ff8a7a">Recette scellée</span>':r.name)+'<br>+'+tot+lit,lit?2100:1300);
   S.hand.filter(h=>h.sel&&h.b==null).forEach(h=>S.disc.push(h.c));S.hand=S.hand.filter(h=>!h.sel);
   if(out&&!C[out].rec){S.hand.unshift({c:out,id:++uid,sel:false,fresh:true,b:S.fn})}

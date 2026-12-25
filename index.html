@@ -891,7 +891,7 @@ const GAMES={
   lead:"Un vieux mage, un chat noir et une fiole qui bout. Fusionne tes ingrédients pour découvrir des recettes, vise les bonnes combinaisons de dés et remonte l'arbre du Grand Œuvre jusqu'à la Pierre philosophale.",
   kind:'DÉS ET CARTES',
   steps:[["Fusionne deux cartes","Feu et Terre donnent de la Lave. Chaque recette découverte ouvre la suite de l'arbre."],["Lance les dés","Une paire, une suite, un brelan : ta combinaison multiplie les points de la fusion."],["Enchaîne et prépare","La carte créée reste chaude : refusionne-la pour une réaction en chaîne. Le chat garde trois cartes d'un niveau à l'autre."]],
-  facts:[['AUTEUR','Brice'],['GENRE','Dés et cartes en solo'],['ÉTAT','Bêta : le jeu bouge encore, ton avis compte'],['CONTENU','63 recettes, 22 catalyseurs, 6 sortes de dés'],['OÙ JOUER','Navigateur, téléphone ou ordi'],['PRIX','Gratuit']]}
+  facts:[['AUTEUR','Brice'],['GENRE','Dés et cartes en solo'],['ÉTAT','Bêta : le jeu bouge encore, ton avis compte'],['CONTENU','63 recettes, 22 catalyseurs, 6 sortes de dés'],['CLASSEMENT','Cercle, recettes découvertes, meilleure fusion'],['OÙ JOUER','Navigateur, téléphone ou ordi'],['PRIX','Gratuit']]}
 };
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const pi=n=>`<svg class="pi" viewBox="0 0 8 8" aria-hidden="true"><use href="#i-${n}"/></svg>`;
@@ -958,8 +958,8 @@ for(const k in GAMES){const g=GAMES[k];
  </div>
  <h2 class="px s">Comment ça marche</h2>
  <div class="steps">${g.steps.map((s,i)=>`<div class="step"><b>0${i+1}</b><h3>${s[0]}</h3><p>${s[1]}</p></div>`).join('')}</div>
- ${g.beta?'':`<h2 class="px s" id="classement-${k}">Classement</h2>
- <div class="lb" data-lb="${k}"></div>`}
+ <h2 class="px s" id="classement-${k}">Classement</h2>
+ <div class="lb" data-lb="${k}"></div>
  <h2 class="px s" id="avis-${k}">Avis des joueurs</h2>
  <div class="rv-zone"><div class="rv-left"><div class="rv-sum" data-sum="${k}"></div><div data-form="${k}"></div></div><div class="rv-list" data-list="${k}"></div></div>
  <h2 class="px s">Fiche du jeu</h2>
@@ -1288,7 +1288,7 @@ function drawJoueurs(){
  if(!A.players.length)return `<p class="adm-empty">Aucun compte pour l'instant.</p>`;
  const chips=p=>Object.keys(GBY).map(db=>{const key=p.id+'|'+db,sc=A.sc&&A.sc[key],ban=A.bans&&A.bans[key],su=A.sus&&A.sus[key],f=LBF[db]||{fmt:v=>v},b=A.busy[key]?' disabled':'';
   if(!sc&&!ban)return '';
-  return `<span class="pchip${su&&!ban?' sus':''}${ban?' off':''}"><b>${esc(GBY[db].name)}</b> ${ban?'retiré du classement':esc(f.fmt(sc))}${su&&!ban?` <em title="Bond suspect">⚠ bond : ${esc(f.fmt(su.avant))} → ${esc(f.fmt(su.apres))}</em>`:''}<button type="button" data-adm-act="${ban?'unban':'ban'}" data-u="${p.id}" data-g="${db}"${b}>${ban?'Réintégrer':'Retirer'}</button></span>`}).join('');
+  return `<span class="pchip${su&&!ban?' sus':''}${ban?' off':''}"><b>${esc(GBY[db].name)}</b> ${ban?'retiré du classement':esc(plain(f.fmt(sc)))}${su&&!ban?` <em title="Bond suspect">⚠ bond : ${esc(plain(f.fmt(su.avant)))} → ${esc(plain(f.fmt(su.apres)))}</em>`:''}<button type="button" data-adm-act="${ban?'unban':'ban'}" data-u="${p.id}" data-g="${db}"${b}>${ban?'Réintégrer':'Retirer'}</button></span>`}).join('');
  const nsus=Object.keys(A.sus||{}).filter(k=>!(A.bans||{})[k]).length;
  return `<p class="lead" style="margin-bottom:14px">${A.players.length} compte${A.players.length>1?'s':''}. Les adresses e-mail ne sont pas affichées ici.</p>${nsus?`<p class="rv-msg err" style="margin-bottom:12px">⚠ ${nsus} score${nsus>1?'s':''} au bond suspect cette semaine : vérifie et retire le joueur du classement si besoin.</p>`:''}<ul class="plist">${A.players.map(p=>{const c=chips(p);return `<li>${avBox(p.id,A.avas[p.id])}<span class="nm">${esc(p.name)}${p.role==='admin'?'<span class="atag">ADMIN</span>':''}<small>Inscrit le ${day(p.created_at)} · vu ${ago(p.last_seen)}</small></span><span class="rt">${nf(p.launches)} partie${p.launches>1?'s':''}<br>${nf(p.reviews)} avis</span>${c?`<div class="pscores">${c}</div>`:''}</li>`}).join('')}</ul>
  <p class="note">Retirer un joueur l'enlève du classement de ce jeu, même s'il continue à jouer. Réintégré, il réapparaît à sa prochaine sauvegarde.</p>`;
@@ -1478,7 +1478,12 @@ document.addEventListener('submit',e=>{if(e.target.id==='prof-f'){e.preventDefau
 /* NTD : même calcul de rang que le jeu (200 XP × rang pour passer au suivant) */
 const NTD_TITRES=['Vagabond','Écuyer','Éclaireur','Aventurier','Chevalier','Champion','Héros','Seigneur','Légende'];
 function ntdRang(xp){let n=1,r=Math.max(0,Math.floor(Number(xp)||0));while(r>=200*n){r-=200*n;n++}return{niv:n,titre:n<=NTD_TITRES.length?NTD_TITRES[n-1]:'Légende '+(n-NTD_TITRES.length+1)}}
-const LBF={ntd:{what:"Rang du joueur, selon son expérience totale",fmt:v=>{const r=ntdRang(v);return 'Rang '+r.niv+' · '+r.titre}},slime:{what:'Meilleure hauteur atteinte',fmt:v=>Number(v).toLocaleString('fr-FR',{minimumFractionDigits:1,maximumFractionDigits:1})+' m'},ponton:{what:'Poisson le plus rare pêché, puis le plus lourd',fmt:v=>{const p=pontonRare(v);return `<span class="sc2"><b>${p.rar}</b><small>${esc(p.fish)} · ${p.kg}</small></span>`}}};
+const LBF={ntd:{what:"Rang du joueur, selon son expérience totale",fmt:v=>{const r=ntdRang(v);return 'Rang '+r.niv+' · '+r.titre}},slime:{what:'Meilleure hauteur atteinte',fmt:v=>Number(v).toLocaleString('fr-FR',{minimumFractionDigits:1,maximumFractionDigits:1})+' m'},ponton:{what:'Poisson le plus rare pêché, puis le plus lourd',fmt:v=>{const p=pontonRare(v);return `<span class="sc2"><b>${p.rar}</b><small>${esc(p.fish)} · ${p.kg}</small></span>`}},
+ alchimiste:{what:'Cercle atteint, puis recettes découvertes et meilleure fusion',fmt:v=>{const a=alchiScore(v);return `<span class="sc2"><b>${a.rec} recette${a.rec>1?'s':''}</b><small>Cercle ${a.cer}${a.fus?' · fusion '+a.fus.toLocaleString('fr-FR'):''}</small></span>`}}};
+/* Alchimiste : score = cercles terminés × 1e10 + recettes × 1e8 + meilleure fusion (voir migration 0019) */
+function alchiScore(v){v=Math.floor(Number(v)||0);return{cer:Math.floor(v/1e10)+1,rec:Math.floor(v%1e10/1e8),fus:v%1e8}}
+/* score en texte simple, pour l'espace admin */
+const plain=h=>{const t=document.createElement('template');t.innerHTML=String(h).replace('</b>','</b> · ');return t.content.textContent};
 /* Petit Ponton : score = (rareté+1)×1e9 + poids en g ×100 + n° de l'espèce (même ordre que dans le jeu) */
 const P_RAR=['Commun','Peu commun','Rare','Épique','Légendaire'];
 const P_SP=["Gardon","Ablette","Perche","Rotengle","Vandoise","Poisson-chat","Goujon","Tanche","Carpe commune","Brème","Truite fario","Black-bass","Barbeau","Ide dorée","Omble de fontaine","Brochet","Sandre","Anguille","Silure","Carpe koï","Ombre commun","Lotte de rivière","Esturgeon","Lune d'argent","Carpe de cristal","Brochet d’émeraude","Ablette de nacre","L'Ancêtre du lac","Koï doré","Esturgeon millénaire"];
@@ -1510,7 +1515,7 @@ function drawBoard(k){
  const el=$(`[data-lb="${k}"]`);if(!el)return;
  const b=LB[k],f=LBF[GAMES[k].db]||{what:'',fmt:v=>v};
  if(!uid()){
-  const fake=['crane-jaune','fantome-cyan','chat-orange','slime-violet','crane-rose'].map((a,i)=>`<li><span class="rk${i<3?' r'+(i+1):''}">${i+1}</span>${avaSvg(a,26)}<span class="nm">${'Joueur'.padEnd(6+i%3,'•')}</span><span class="sc">${f.fmt(GAMES[k].db==='ponton'?[5014250029,4000820025,3000420015,3000240016,2000125007][i]:[1840,1260,960,610,330][i]*(GAMES[k].db==='slime'?.1:1))}</span></li>`).join('');
+  const fake=['crane-jaune','fantome-cyan','chat-orange','slime-violet','crane-rose'].map((a,i)=>`<li><span class="rk${i<3?' r'+(i+1):''}">${i+1}</span>${avaSvg(a,26)}<span class="nm">${'Joueur'.padEnd(6+i%3,'•')}</span><span class="sc">${f.fmt(GAMES[k].db==='ponton'?[5014250029,4000820025,3000420015,3000240016,2000125007][i]:GAMES[k].db==='alchimiste'?[14100018400,5800012600,4100009600,2600004100,1200000850][i]:[1840,1260,960,610,330][i]*(GAMES[k].db==='slime'?.1:1))}</span></li>`).join('');
   el.innerHTML=`<p class="lb-k">${f.what}</p><div class="lb-lock"><ol aria-hidden="true">${fake}</ol><div class="cta"><svg class="pi" viewBox="0 0 8 8" aria-hidden="true"><use href="#i-user"/></svg><b>Réservé aux membres</b><p>Crée ton compte gratuit pour voir le classement et y entrer avec tes records.</p><a class="btn sm" href="#compte">CRÉER MON COMPTE</a></div></div>`;
   return;
  }
