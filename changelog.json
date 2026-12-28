@@ -1,4 +1,5 @@
 [
+  {"app": "signal", "v": 2, "date": "2026-12-28T23:50", "notes": ["Le jeu ménage la batterie : 30 images par seconde par défaut, et l’image se fige quand tu es dans un menu.", "Nouveau choix dans les Réglages : « Économie » ou « Fluide » (60 images par seconde)."]},
   {"app": "signal", "v": 1, "date": "2026-12-28T15:10", "notes": ["Arrivée en bêta : une chasse au trésor au détecteur de métaux, avec quatre lieux à ouvrir un par un et plus de 600 objets à déterrer.", "Sauvegarde en ligne avec ton compte iiGameStudio.", "Le jeu bouge encore : laisse un avis sur sa fiche pour dire ce qui te plaît ou te bloque."]},
   {"app": "store", "v": 26, "date": "2026-12-28T15:10", "notes": ["Nouveau jeu en bêta : Good Signal, avec sa fiche et son installation."]},
   {"app": "store", "v": 25, "date": "2026-12-25T17:45", "notes": ["Alchimiste, dés et cartes a son classement : le cercle atteint, puis les recettes découvertes et la meilleure fusion."]},
