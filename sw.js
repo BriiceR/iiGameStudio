@@ -1,6 +1,6 @@
 /* Service worker store : le jeu marche hors ligne une fois ouvert. Changer VERSION à chaque mise à jour. */
-const VERSION='store-v25';
-const SHELL=["/", "/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png", "/img/logo.svg", "/img/icon-ntd.svg", "/img/icon-slime.svg", "/img/ntd-titre.webp", "/img/ntd-menu.webp", "/img/ntd-carte.webp", "/img/vertical-jeu.webp", "/img/icon-ponton.png", "/img/ponton-jeu.webp", "/img/ponton-marius.webp", "/img/ponton-titre.webp", "/img/icon-alchimiste.png", "/img/alchimiste-jeu.webp", "/img/alchimiste-titre.webp", "/img/alchimiste-echoppe.webp"];
+const VERSION='store-v26';
+const SHELL=["/", "/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png", "/img/logo.svg", "/img/icon-ntd.svg", "/img/icon-slime.svg", "/img/ntd-titre.webp", "/img/ntd-menu.webp", "/img/ntd-carte.webp", "/img/vertical-jeu.webp", "/img/icon-ponton.png", "/img/ponton-jeu.webp", "/img/ponton-marius.webp", "/img/ponton-titre.webp", "/img/icon-alchimiste.png", "/img/alchimiste-jeu.webp", "/img/alchimiste-titre.webp", "/img/alchimiste-echoppe.webp", "/img/icon-signal.png", "/img/signal-jeu.webp", "/img/signal-titre.webp", "/img/signal-plage.webp"];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(VERSION).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('store-')&&k!==VERSION).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
@@ -10,7 +10,7 @@ self.addEventListener('fetch',e=>{
   if(u.hostname==='fonts.googleapis.com'||u.hostname==='fonts.gstatic.com'){
     e.respondWith(caches.open('store-fonts').then(c=>c.match(r).then(m=>m||fetch(r).then(res=>{c.put(r,res.clone());return res}))));return;
   }
-  if(u.origin!==location.origin||u.pathname.startsWith('/ntd/')||u.pathname.startsWith('/slime/')||u.pathname.startsWith('/alchimiste/'))return;
+  if(u.origin!==location.origin||u.pathname.startsWith('/ntd/')||u.pathname.startsWith('/slime/')||u.pathname.startsWith('/alchimiste/')||u.pathname.startsWith('/signal/'))return;
   // Pages : réseau d'abord (pour les mises à jour), cache si hors ligne
   if(r.mode==='navigate'){
     e.respondWith(fetch(r).then(res=>{const c=res.clone();caches.open(VERSION).then(x=>x.put(r,c));return res}).catch(()=>caches.match(r).then(m=>m||caches.match('/'))));return;

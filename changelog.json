@@ -1,4 +1,6 @@
 [
+  {"app": "signal", "v": 1, "date": "2026-12-28T15:10", "notes": ["Arrivée en bêta : une chasse au trésor au détecteur de métaux, avec quatre lieux à ouvrir un par un et plus de 600 objets à déterrer.", "Sauvegarde en ligne avec ton compte iiGameStudio.", "Le jeu bouge encore : laisse un avis sur sa fiche pour dire ce qui te plaît ou te bloque."]},
+  {"app": "store", "v": 26, "date": "2026-12-28T15:10", "notes": ["Nouveau jeu en bêta : Good Signal, avec sa fiche et son installation."]},
   {"app": "store", "v": 25, "date": "2026-12-25T17:45", "notes": ["Alchimiste, dés et cartes a son classement : le cercle atteint, puis les recettes découvertes et la meilleure fusion."]},
   {"app": "alchimiste", "v": 2, "date": "2026-12-25T17:45", "notes": ["Classement ouvert : joue connecté pour y entrer.", "Ta meilleure fusion est gardée d’une quête à l’autre."]},
   {"app": "alchimiste", "v": 1, "date": "2026-12-24T13:00", "notes": ["Arrivée en bêta : 63 recettes à découvrir, 22 catalyseurs, des dés spéciaux et un chat noir qui garde tes ingrédients.", "Sauvegarde en ligne avec ton compte iiGameStudio.", "Le jeu bouge encore : laisse un avis sur sa fiche pour dire ce qui te plaît ou te bloque."]},

@@ -1,0 +1,40 @@
+{
+  "id": "/signal/",
+  "name": "Good Signal",
+  "short_name": "Good Signal",
+  "description": "Balaie, écoute, creuse : une chasse au trésor au détecteur de métaux.",
+  "lang": "fr",
+  "start_url": "/signal/",
+  "scope": "/signal/",
+  "display": "standalone",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "portrait",
+  "background_color": "#1d2a17",
+  "theme_color": "#1d2a17",
+  "icons": [
+    {
+      "src": "/signal/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/signal/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/signal/icons/maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/signal/icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
