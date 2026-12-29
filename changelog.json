@@ -1,4 +1,5 @@
 [
+  {"app": "signal", "v": 5, "date": "2026-12-29T13:00", "notes": ["Ouvre l’œil : certains détails du décor n’ont rien à faire là.", "Le détecteur ne se dérègle plus que de tout près.", "En « Marcher », un bouton cache ou affiche les noms des lieux."]},
   {"app": "signal", "v": 4, "date": "2026-12-29T12:30", "notes": ["Le détecteur réagit parfois bizarrement, même loin des lieux connus. Suis-le.", "Ouvre l’œil en marchant : tout ne se trouve pas au détecteur."]},
   {"app": "signal", "v": 3, "date": "2026-12-28T23:59", "notes": ["Un lieu n’est plus annoncé comme terminé tant qu’il y reste une boîte en fer."]},
   {"app": "signal", "v": 2, "date": "2026-12-28T23:50", "notes": ["Le jeu ménage la batterie : 30 images par seconde par défaut, et l’image se fige quand tu es dans un menu.", "Nouveau choix dans les Réglages : « Économie » ou « Fluide » (60 images par seconde)."]},
