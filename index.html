@@ -893,11 +893,11 @@ const GAMES={
   kind:'DÉS ET CARTES',
   steps:[["Fusionne deux cartes","Feu et Terre donnent de la Lave. Chaque recette découverte ouvre la suite de l'arbre."],["Lance les dés","Une paire, une suite, un brelan : ta combinaison multiplie les points de la fusion."],["Enchaîne et prépare","La carte créée reste chaude : refusionne-la pour une réaction en chaîne. Le chat garde trois cartes d'un niveau à l'autre."]],
   facts:[['AUTEUR','Brice'],['GENRE','Dés et cartes en solo'],['ÉTAT','Bêta : le jeu bouge encore, ton avis compte'],['CONTENU','63 recettes, 22 catalyseurs, 6 sortes de dés'],['CLASSEMENT','Cercle, recettes découvertes, meilleure fusion'],['OÙ JOUER','Navigateur, téléphone ou ordi'],['PRIX','Gratuit']]},
- signal:{url:'/signal/',db:'signal',beta:true,norank:true,name:'Good Signal',author:'Brice',tag:'BÊTA',short:'Chasse au trésor au détecteur de métaux, en 3D.',img:'signal-jeu',icon:'icon-signal',shots:['signal-titre','signal-jeu','signal-plage'],
+ signal:{url:'/signal/',db:'signal',beta:true,name:'Good Signal',author:'Brice',tag:'BÊTA',short:'Chasse au trésor au détecteur de métaux, en 3D.',img:'signal-jeu',icon:'icon-signal',shots:['signal-titre','signal-jeu','signal-plage'],
   lead:"Un détecteur, une pelle et de grands espaces à fouiller. Avance doucement, écoute le signal, creuse et nettoie ce que tu déterres : ici, chaque objet est enterré pour une raison.",
   kind:'CHASSE AU TRÉSOR',
   steps:[["Balaie et écoute","Glisse un doigt pour avancer, le détecteur balaie tout seul. Le son monte quand tu approches, et le chiffre dépend du métal."],["Creuse et nettoie","Quelques coups de pelle, puis frotte la terre du doigt pour découvrir ta trouvaille."],["Vends ou collectionne","Améliore ton matériel, complète ton carnet et réunis les quatre morceaux de papier qui ouvrent le lieu suivant."]],
-  facts:[['AUTEUR','Brice'],['GENRE','Exploration en vue première personne'],['ÉTAT','Bêta : le jeu bouge encore, ton avis compte'],['CONTENU','4 lieux, plus de 600 objets à déterrer'],['OÙ JOUER','Téléphone de préférence, ou ordi'],['PRIX','Gratuit']]}
+  facts:[['AUTEUR','Brice'],['GENRE','Exploration en vue première personne'],['ÉTAT','Bêta : le jeu bouge encore, ton avis compte'],['CONTENU','4 lieux, plus de 600 objets à déterrer'],['CLASSEMENT','Le plus d’objets déterrés'],['OÙ JOUER','Téléphone de préférence, ou ordi'],['PRIX','Gratuit']]}
 };
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const pi=n=>`<svg class="pi" viewBox="0 0 8 8" aria-hidden="true"><use href="#i-${n}"/></svg>`;
@@ -1487,7 +1487,10 @@ document.addEventListener('submit',e=>{if(e.target.id==='prof-f'){e.preventDefau
 const NTD_TITRES=['Vagabond','Écuyer','Éclaireur','Aventurier','Chevalier','Champion','Héros','Seigneur','Légende'];
 function ntdRang(xp){let n=1,r=Math.max(0,Math.floor(Number(xp)||0));while(r>=200*n){r-=200*n;n++}return{niv:n,titre:n<=NTD_TITRES.length?NTD_TITRES[n-1]:'Légende '+(n-NTD_TITRES.length+1)}}
 const LBF={ntd:{what:"Rang du joueur, selon son expérience totale",fmt:v=>{const r=ntdRang(v);return 'Rang '+r.niv+' · '+r.titre}},slime:{what:'Meilleure hauteur atteinte',fmt:v=>Number(v).toLocaleString('fr-FR',{minimumFractionDigits:1,maximumFractionDigits:1})+' m'},ponton:{what:'Poisson le plus rare pêché, puis le plus lourd',fmt:v=>{const p=pontonRare(v);return `<span class="sc2"><b>${p.rar}</b><small>${esc(p.fish)} · ${p.kg}</small></span>`}},
- alchimiste:{what:'Cercle atteint, puis recettes découvertes et meilleure fusion',fmt:v=>{const a=alchiScore(v);return `<span class="sc2"><b>${a.rec} recette${a.rec>1?'s':''}</b><small>Cercle ${a.cer}${a.fus?' · fusion '+a.fus.toLocaleString('fr-FR'):''}</small></span>`}}};
+ alchimiste:{what:'Cercle atteint, puis recettes découvertes et meilleure fusion',fmt:v=>{const a=alchiScore(v);return `<span class="sc2"><b>${a.rec} recette${a.rec>1?'s':''}</b><small>Cercle ${a.cer}${a.fus?' · fusion '+a.fus.toLocaleString('fr-FR'):''}</small></span>`}},
+ signal:{what:'Objets déterrés dans tous les lieux',fmt:v=>{const a=signalScore(v);return `<span class="sc2"><b>${a.obj} objet${a.obj>1?'s':''}</b><small>${a.lieux} lieu${a.lieux>1?'x':''} sur 4${a.bonus?' · ✦ '+a.bonus:''}</small></span>`}}};
+/* Good Signal : score = objets × 1000 + bonus × 10 + lieux fouillés (voir migration 0021) */
+function signalScore(v){v=Math.floor(Number(v)||0);return{obj:Math.floor(v/1000),bonus:Math.floor(v%1000/10),lieux:v%10}}
 /* Alchimiste : score = cercles terminés × 1e10 + recettes × 1e8 + meilleure fusion (voir migration 0019) */
 function alchiScore(v){v=Math.floor(Number(v)||0);return{cer:Math.floor(v/1e10)+1,rec:Math.floor(v%1e10/1e8),fus:v%1e8}}
 /* score en texte simple, pour l'espace admin */
@@ -1523,7 +1526,7 @@ function drawBoard(k){
  const el=$(`[data-lb="${k}"]`);if(!el)return;
  const b=LB[k],f=LBF[GAMES[k].db]||{what:'',fmt:v=>v};
  if(!uid()){
-  const fake=['crane-jaune','fantome-cyan','chat-orange','slime-violet','crane-rose'].map((a,i)=>`<li><span class="rk${i<3?' r'+(i+1):''}">${i+1}</span>${avaSvg(a,26)}<span class="nm">${'Joueur'.padEnd(6+i%3,'•')}</span><span class="sc">${f.fmt(GAMES[k].db==='ponton'?[5014250029,4000820025,3000420015,3000240016,2000125007][i]:GAMES[k].db==='alchimiste'?[14100018400,5800012600,4100009600,2600004100,1200000850][i]:[1840,1260,960,610,330][i]*(GAMES[k].db==='slime'?.1:1))}</span></li>`).join('');
+  const fake=['crane-jaune','fantome-cyan','chat-orange','slime-violet','crane-rose'].map((a,i)=>`<li><span class="rk${i<3?' r'+(i+1):''}">${i+1}</span>${avaSvg(a,26)}<span class="nm">${'Joueur'.padEnd(6+i%3,'•')}</span><span class="sc">${f.fmt(GAMES[k].db==='ponton'?[5014250029,4000820025,3000420015,3000240016,2000125007][i]:GAMES[k].db==='alchimiste'?[14100018400,5800012600,4100009600,2600004100,1200000850][i]:GAMES[k].db==='signal'?[312003,187002,142001,64001,18001][i]:[1840,1260,960,610,330][i]*(GAMES[k].db==='slime'?.1:1))}</span></li>`).join('');
   el.innerHTML=`<p class="lb-k">${f.what}</p><div class="lb-lock"><ol aria-hidden="true">${fake}</ol><div class="cta"><svg class="pi" viewBox="0 0 8 8" aria-hidden="true"><use href="#i-user"/></svg><b>Réservé aux membres</b><p>Crée ton compte gratuit pour voir le classement et y entrer avec tes records.</p><a class="btn sm" href="#compte">CRÉER MON COMPTE</a></div></div>`;
   return;
  }

@@ -7,7 +7,7 @@ Les jeux du studio qui n'existe pas. Store de jeux web, installable en PWA.
 - `/slime/` : Slime Vertical, installable seul
 - `/ponton/` : Petit Ponton, installable seul
 - `/alchimiste/` : Alchimiste, dés et cartes (bêta), installable seul
-- `/signal/` : Good Signal, chasse au trésor au détecteur (bêta, sans classement), installable seul
+- `/signal/` : Good Signal, chasse au trésor au détecteur (bêta), installable seul
 
 Site statique, sans étape de build. Hébergé sur Vercel.
 
