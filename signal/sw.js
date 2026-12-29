@@ -1,5 +1,5 @@
 /* Service worker signal : le jeu marche hors ligne une fois ouvert. Changer VERSION à chaque mise à jour. */
-const VERSION='signal-v5';
+const VERSION='signal-v6';
 const SHELL=["/signal/", "/signal/manifest.webmanifest", "/signal/icons/icon-192.png", "/signal/icons/icon-512.png"];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(VERSION).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('signal-')&&k!==VERSION).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
